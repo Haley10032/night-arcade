@@ -1,0 +1,3313 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102123">
+<title>夜班汉堡站 · 扩张时代</title>
+<style>
+  :root {
+    color-scheme: dark;
+    font-family: "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+    color: #f8ebd6;
+    background: #101d20;
+    --muted: #b9cbc4;
+    --line: #3b514e;
+    --paper: #ffd79c;
+    --mint: #a7edca;
+    --red: #ffb096;
+    --warn: #ffcf86;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(ellipse at 20% 0, #2a3932, transparent 55%), #101d20; }
+  button, select { font: inherit; }
+  button { cursor: pointer; touch-action: manipulation; }
+  button:focus-visible, select:focus-visible, canvas:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+  button:disabled { cursor: default; }
+  [hidden] { display: none !important; }
+  .page { max-width: 1260px; margin: 0 auto; padding: 20px 22px 18px; }
+  .mast { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 15px; }
+  .name { display: flex; align-items: center; gap: 12px; }
+  .title-wrap { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .edition-tag { font-size: 12px; color: var(--paper); background: #263b36; border: 1px solid #6b7d65; border-radius: 999px; padding: 2px 9px; letter-spacing: .04em; }
+  .logo { width: 45px; height: 45px; position: relative; border-radius: 13px; background: #f2bc77; flex: none; box-shadow: 0 0 28px #eeb77531; }
+  .logo::before, .logo::after, .logo i { content: ""; position: absolute; left: 10px; right: 10px; }
+  .logo::before { height: 10px; top: 10px; background: #563b2e; border-radius: 13px 13px 3px 3px; }
+  .logo i { height: 4px; top: 23px; background: #357252; border-radius: 5px; }
+  .logo::after { height: 5px; top: 30px; background: #563b2e; border-radius: 3px 3px 6px 6px; }
+  h1 { margin: 0; font-size: clamp(24px, 3.8vw, 38px); line-height: 1.15; letter-spacing: .045em; }
+  .summary { display: flex; gap: 7px; }
+  .metric { min-width: 84px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #1c2e2f; }
+  .metric span { display: block; font-size: 11px; color: var(--muted); }
+  .metric strong { font-size: 21px; font-variant-numeric: tabular-nums; line-height: 1.18; }
+  #money { color: var(--paper); }
+  #served { color: var(--mint); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 13px; align-items: start; }
+  .floor { border: 1px solid #475c54; border-radius: 15px; overflow: hidden; background: #1d2c29; box-shadow: 0 20px 40px #08101265; }
+  .scene { position: relative; width: 100%; aspect-ratio: 900 / 550; background: #192a2b; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+  body[data-mode="running"] canvas { cursor: crosshair; }
+  .veil { position: absolute; inset: 0; display: grid; place-items: center; padding: 10px; background: #1425239c; }
+  .card { width: min(370px, 100%); max-height: 100%; overflow: auto; text-align: center; padding: 19px 21px; border: 1px solid #bba477; border-radius: 14px; background: #1e312df8; box-shadow: 0 15px 40px #0b1619c9; }
+  .card.card--wide { width: min(740px, 100%); text-align: left; padding: 16px 18px; }
+  h2 { margin: 0; font-size: clamp(20px, 3vw, 27px); color: #ffe1a6; }
+  .card p { margin: 8px 0 12px; font-size: 13.5px; line-height: 1.55; color: #e2e9db; }
+  .card-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+  .card.card--wide .card-actions { justify-content: flex-start; }
+  .plan-hint { margin: 8px 0 0; font-size: 12px; color: var(--mint); }
+  .trial-plan { display: grid; text-align: left; gap: 7px; margin: 10px 0; }
+  .trial-plan select { width: 100%; background: #172827; color: #f8ebd6; border: 1px solid var(--line); border-radius: 6px; padding: 5px; }
+  .trial-plan:disabled { opacity: .6; }
+  .ledger { display: grid; gap: 10px; margin: 10px 0 6px; }
+  .ledger-summary { display: flex; flex-wrap: wrap; gap: 8px 14px; padding: 8px 11px; border-radius: 9px; background: #152524; border: 1px solid #3c544d; font-size: 12px; color: #dce8db; }
+  .ledger-summary strong { color: var(--paper); font-variant-numeric: tabular-nums; }
+  .ledger-summary .pos { color: var(--mint); }
+  .ledger-summary .neg { color: var(--red); }
+  .ledger-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  .ledger-shop { background: #162726; border: 1px solid #415a52; border-radius: 10px; padding: 10px 11px; display: grid; gap: 7px; align-content: start; }
+  .ledger-shop-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; border-bottom: 1px solid #314641; padding-bottom: 5px; }
+  .ledger-shop-head h4 { margin: 0; font-size: 14px; color: #ffe2ac; }
+  .ledger-shop-head span { font-size: 11px; color: var(--muted); }
+  .ledger-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .ledger-stat { background: #1d3130; border-radius: 6px; padding: 5px 7px; }
+  .ledger-stat span { display: block; font-size: 10.5px; color: var(--muted); }
+  .ledger-stat strong { font-size: 14px; color: #f8ebd6; font-variant-numeric: tabular-nums; }
+  .ledger-stat strong.gold { color: var(--paper); }
+  .ledger-stat strong.mint { color: var(--mint); }
+  .ledger-stat strong.red { color: var(--red); }
+  .ledger-channels { font-size: 11.5px; color: #d6e4da; line-height: 1.5; background: #1a2d2b; border-radius: 6px; padding: 6px 8px; }
+  .ledger-section-title { font-size: 11px; color: var(--muted); margin: 0 0 4px; }
+  .loss-list { display: flex; flex-wrap: wrap; gap: 5px; }
+  .loss-pill { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #3c2b27; border: 1px solid #7c5145; color: #ffd4c4; }
+  .loss-pill.ok { background: #213c32; border-color: #4c826b; color: var(--mint); }
+  .loss-pill.buy-chip { background: #2a3a31; border-color: #5d7761; color: #f6e0b5; }
+  .locations { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 10px; background: #172625; border-bottom: 1px solid #334843; }
+  .shop-btn { display: inline-flex; align-items: center; gap: 6px; position: relative; }
+  .shop-btn[aria-pressed="true"] { border-color: var(--paper); color: var(--paper); background: #2d4239; }
+  .shop-btn[data-alert="warn"] { border-color: var(--warn); }
+  .shop-btn[data-alert="critical"] { border-color: var(--red); background: #3c2b28; color: #ffe0d2; }
+  .shop-key { font-size: 10px; opacity: .75; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; line-height: 1.4; }
+  .shop-badge { font-size: 11px; color: #dce8db; background: #192b2a; border-radius: 999px; padding: 1px 6px; font-variant-numeric: tabular-nums; }
+  .alert-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px #ff8f70; display: inline-block; flex: none; }
+  .shop-btn[data-alert="warn"] .alert-dot { background: var(--warn); box-shadow: 0 0 6px #ffcf8688; }
+  .shop-btn[data-alert="critical"] .alert-dot { animation: pulse-dot 1s ease-in-out infinite; }
+  @keyframes pulse-dot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: .65; } }
+  #location-total { font-size: 12px; color: var(--muted); align-self: center; margin-left: auto; }
+  #location-alert { font-size: 11.5px; color: #ffd4b8; background: #472c27; border: 1px solid #8a5346; border-radius: 6px; padding: 2px 8px; }
+  .primary { padding: 9px 18px; background: #f7c883; color: #2d2218; font-weight: 750; border: 0; border-radius: 8px; }
+  .primary:hover:not(:disabled) { background: #ffe3ad; }
+  .primary:disabled { opacity: .5; }
+  .floor-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: 8px 10px 8px 13px; gap: 8px; min-height: 53px; }
+  #prompt { display: block; color: #e3ecdc; font-size: 13px; line-height: 1.45; }
+  .floor-actions { display: flex; flex-wrap: wrap; gap: 6px; flex: none; }
+  .small-btn { color: #f6e7cf; background: #263c37; border: 1px solid #557065; border-radius: 7px; padding: 6px 9px; font-size: 12.5px; }
+  .small-btn:hover:not(:disabled) { background: #385248; }
+  .small-btn:disabled { opacity: .48; }
+  .small-btn.danger-arm { background: #5a2f29; border-color: #d9826c; color: #ffe7dc; }
+  .small-btn.danger-arm:hover:not(:disabled) { background: #6e3730; }
+  .small-btn[aria-pressed="true"].toggle-muted { color: var(--muted); border-color: #465b55; background: #1d2e2c; }
+  .sidebar { display: grid; gap: 10px; }
+  .panel { background: #1c2e2d; border: 1px solid #3c534d; border-radius: 12px; padding: 11px; }
+  h3 { font-size: 14px; margin: 0 0 8px; }
+  .panel-head { display: flex; justify-content: space-between; gap: 8px; }
+  .panel-head small { color: var(--mint); font-size: 12px; }
+  .queues { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .queue { background: #162727; border-radius: 7px; padding: 7px 8px; display: grid; gap: 2px; }
+  .queue span { color: var(--muted); font-size: 11px; }
+  .queue strong { font-size: 14px; color: #f7dfb7; }
+  .drive-preview { margin-top: 8px; padding: 8px; background: #162727; border-radius: 7px; }
+  .drive-preview h4 { margin: 0 0 5px; font-size: 12px; color: #f7dfb7; }
+  .drive-preview ol { margin: 0; padding-left: 19px; color: #e3ecdc; font-size: 11px; }
+  .drive-preview li { padding: 2px 0; }
+  .drive-preview li[data-state="ready"] { color: var(--mint); }
+  .drive-preview li[data-state="short"] { color: var(--red); }
+  .drive-preview p, #capacity-note { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+  #capacity-note { white-space: pre-line; }
+  .traffic-status { display: flex; justify-content: space-between; gap: 7px; margin-top: 8px; font-size: 11px; color: var(--muted); }
+  #traffic-tier[data-tier="2"] { color: var(--paper); }
+  #retention { margin: 5px 0 0; color: #e0c596; font-size: 11px; }
+  #retention[data-met="true"] { color: var(--mint); }
+  #demand-note { background: #243e38; color: #d4e8c7; padding: 5px 7px; margin: 6px 0 0; border-radius: 6px; font-size: 12px; line-height: 1.45; }
+  #bottleneck { color: #dbeadd; margin: 8px 0 0; font-size: 12px; line-height: 1.46; }
+  #bottleneck[data-tone="alert"] { color: #ffd092; }
+  .build-idea { margin: 8px 0 0; padding-top: 7px; border-top: 1px solid var(--line); font-size: 12px; color: #dccba8; line-height: 1.45; }
+  .upgrade-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
+  .upgrade-tabs button { color: #c9d9d0; background: #172827; border: 1px solid #405a51; border-radius: 6px; padding: 5px 2px; font-size: 12px; }
+  .upgrade-tabs button[aria-pressed="true"] { color: #ffe3ad; background: #3b4c3d; border-color: #b29a6f; }
+  .upgrades { display: grid; gap: 6px; }
+  .buy { width: 100%; border: 1px solid #617c67; border-radius: 7px; background: #293f37; color: #faedda; padding: 6px 8px; display: grid; grid-template-columns: 1fr auto; gap: 2px 6px; text-align: left; }
+  .buy:hover:not(:disabled) { background: #3c5343; border-color: #efd099; }
+  .buy:disabled { border-color: #3d514b; background: #223430; }
+  .buy:disabled strong { color: #b9cac2; }
+  .buy strong { font-size: 13px; }
+  .buy small { grid-column: 1 / -1; color: var(--muted); font-size: 11px; }
+  .price { font-size: 13px; color: var(--paper); font-variant-numeric: tabular-nums; }
+  .buy[data-bought="true"] .price { color: var(--mint); }
+  .staffing { display: grid; gap: 6px; margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--line); }
+  .staffing label { display: flex; align-items: center; justify-content: space-between; gap: 4px; color: #e4eee0; font-size: 12px; }
+  .staffing select { background: #192b2a; color: #f6e1b8; border: 1px solid #648072; padding: 3px; border-radius: 5px; max-width: 57%; }
+  .setting { display: grid; gap: 5px; font-size: 12px; color: var(--muted); }
+  .setting select { background: #192b2a; color: #f6e1b8; border: 1px solid #648072; padding: 5px; border-radius: 6px; width: 100%; }
+  .log-actions { display: flex; align-items: end; gap: 6px; }
+  .log-actions .setting { flex: 1; min-width: 0; }
+  #log-info { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+  .staff-row { display: grid; gap: 4px; }
+  #auto-sold { color: var(--mint); font-size: 12px; margin: 0; }
+  .assignment { min-height: 17px; font-size: 11px; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .shop-btn[data-alert="critical"] .alert-dot { animation: none; } }
+  @media (max-width: 890px) { .page { padding: 12px; } .layout { grid-template-columns: minmax(0, 1fr) 244px; gap: 9px; } }
+  @media (max-width: 720px) { .layout { grid-template-columns: 1fr; } .sidebar { grid-template-columns: 1fr 1fr; align-items: start; } }
+  @media (max-width: 520px) {
+    .page { padding: 7px; } .mast { gap: 7px; margin-bottom: 8px; flex-wrap: wrap; }
+    .logo { transform: scale(.8); margin: -4px; } .name { gap: 8px; }
+    .metric { min-width: 58px; padding: 4px 6px; } .metric strong { font-size: 15px; }
+    .card { padding: 11px; } .card p { margin: 4px 0 7px; font-size: 12px; }
+    .primary { padding: 6px 12px; } #prompt { font-size: 11px; } .panel { padding: 8px; }
+  }
+  :root { --gold: #ffcf88; }
+  .edition-tag { background:#efac66; color:#332014; border:0; border-radius:5px; font-weight:800; letter-spacing:.12em; padding:4px 9px; }
+  .mast { margin-bottom:12px; }
+  .layout { grid-template-columns:minmax(0,1fr) 316px; }
+  .floor { position:sticky; top:8px; }
+  .scene { overflow:hidden; }
+  .veil { background:linear-gradient(145deg,#071a21a8,#1327246e); grid-template-rows:minmax(0,1fr); }
+  .card { width:min(420px,100%); padding:24px; border:1px solid #879d79; background:linear-gradient(150deg,#28483f,#122b2b 80%); }
+  .card .primary { box-shadow:inset 0 -3px #d19a56; }
+  .card-actions { align-items:stretch; }
+  .card-actions .small-btn { font-weight:650; }
+  #preview-start { color:var(--mint); border-color:#6eb397; background:#1d4339; }
+  .bookline { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; padding:10px 14px; border-bottom:1px solid #384f47; background:#172a27; font-size:12px; color:var(--muted); }
+  .bookline b { font-variant-numeric:tabular-nums; font-size:14px; color:var(--paper); margin-left:3px; }
+  #profit { color:var(--mint); }
+  .bookline .negative, #profit.negative, #money.negative { color:var(--red); }
+  .upgrade-tabs { grid-template-columns:repeat(5,1fr); }
+  #tab-expand { color:var(--mint); }
+  #upgrades-expand .buy:not(:disabled) { border-color:#8fb497; background:linear-gradient(105deg,#305549,#253b35); }
+  .buy[data-bought=true] { padding-block:4px; }
+  .buy[data-bought=true] small { display:none; }
+  .staff-row { padding:8px 0; border-top:1px solid #34504a; }
+  .staff-training { display:flex; gap:7px; align-items:center; font-size:11px; color:#b8dcc5; }
+  .staff-training progress { width:54px; height:7px; accent-color:#ffc57c; }
+  .staff-training button { margin-left:auto; padding:4px 6px; font-size:11px; }
+  .staff-training button:not(:disabled) { color:#ffe2a6; border-color:#b49966; }
+  .shop-costs { font-size:11.5px; line-height:1.65; color:var(--muted); margin:0 0 5px; }
+  .preview-label { background:#f7c883; border-radius:4px; color:#322620; font-weight:bold; padding:3px 6px; }
+  .ledger-channels { overflow-wrap:anywhere; }
+  @media(min-width:900px) { .sidebar { max-height:calc(100vh - 78px); overflow:auto; scrollbar-color:#586f62 #162624; padding-right:4px; } }
+  @media(min-width:901px) {
+    .page { --ratio:1.636; --chrome:163px; padding:10px 14px; max-width:clamp(920px,calc((100vh - var(--chrome)) * var(--ratio) + 359px),1260px); }
+    body[data-terrace="666"] .page { --ratio:1.351; }
+    body[data-terrace="771"] .page { --ratio:1.167; }
+    body[data-dual="true"] .page { --chrome:210px; }
+    .mast {margin-bottom:9px}
+    .metric {padding:4px 9px}
+    .locations {padding:4px 8px}
+    .bookline {padding:6px 10px}
+    .floor-foot {gap:5px; padding:6px 9px; min-height:43px}
+    .floor-actions {gap:4px}
+    .floor-actions .small-btn {padding:5px 6px; font-size:11.5px}
+    #prompt {font-size:12px; flex:1 1 205px}
+  }
+  @media(max-width:900px) { .layout { grid-template-columns:minmax(0,1fr) 258px; } .floor {position:static;} }
+  @media(max-width:720px) { .layout { grid-template-columns:1fr; } .sidebar { grid-template-columns:1fr; } .card {padding:13px;} .bookline {padding:6px;} .card-actions {margin-top:6px;} }
+.home{display:inline-flex;align-items:center;flex-shrink:0;justify-content:center;min-height:42px;padding:4px 11px;font-size:14px;text-decoration:none;color:inherit;background:#ffffff09;border:1px solid #ffffff30;border-radius:12px;touch-action:manipulation}.home:hover{background:#ffffff19}body{padding-bottom:env(safe-area-inset-bottom)}
+.fastbar{display:none}
+@media(max-width:720px),(pointer:coarse){
+body[data-mode="running"] .fastbar:not(:has(#use-near[hidden])){display:flex;flex-wrap:wrap;gap:5px;padding:7px;background:#152926}
+.fastbar button{flex:1 1 56px;min-height:44px;padding:4px;font-size:14px;background:#345448;color:#fff6dc;border:1px solid #658977;border-radius:9px;touch-action:manipulation}
+.fastbar button:active{background:#4e7865}
+.fastbar #use-near{color:#272412;background:#ffcf8e;flex-basis:86px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+}
+@media(max-width:720px){
+.page{padding:9px}.mast{gap:8px;flex-wrap:wrap;margin-bottom:9px}.name{gap:8px}.name .logo,.shop-key{display:none}h1{font-size:clamp(18px,5.8vw,26px)}.home{min-height:40px;padding:3px 9px}.edition-tag{font-size:10px}
+.summary{flex:1 1 100%}.metric{flex:1;min-width:0;white-space:nowrap}.metric strong{font-size:17px}
+.bookline{font-size:11px;gap:4px 6px}.bookline b{font-size:12px;margin-left:0}.locations{padding:5px;gap:4px}
+.veil{padding:6px}.card,.card.card--wide{padding:12px}.card h2{font-size:19px}.card p{font-size:13px}.card .primary,.small-btn,.upgrade-tabs button,.staff-training button,select{min-height:41px}.card-actions{gap:6px}.card .primary,.card-actions .small-btn{font-size:13px;padding:6px 9px}
+.floor-foot{padding:6px;gap:6px}.floor-actions{gap:5px;flex:1 1 100%}.floor-actions .small-btn{flex:1 1 auto;padding:4px 7px;font-size:12px}.floor-foot #prompt{font-size:12px}
+body:not([data-mode="running"]) .scene{min-height:295px}body:not([data-mode="running"]) .scene:has(.card--wide){min-height:65svh}
+.sidebar,.layout{grid-template-columns:minmax(0,1fr)}.buy{min-height:48px}.staffing select,.setting select{font-size:16px}.panel{min-width:0}
+}
+</style>
+</head>
+<body data-mode="ready">
+<main class="page">
+  <header class="mast">
+    <div class="name"><a class="home" href="./index.html" aria-label="返回游戏大厅">‹ 大厅</a>
+      <div class="logo" aria-hidden="true"><i></i></div>
+      <div class="title-wrap">
+        <h1>夜班汉堡站</h1>
+        <span class="edition-tag">扩张时代</span>
+      </div>
+    </div>
+    <div class="summary" aria-label="营业数据">
+      <div class="metric"><span>剩余时间</span><strong id="time">5:00</strong></div>
+      <div class="metric"><span>营业现金</span><strong id="money">$24</strong></div>
+      <div class="metric"><span>出餐目标</span><strong id="served">0 / 24</strong></div>
+    </div>
+  </header>
+  <div class="layout">
+    <section class="floor" aria-label="汉堡店">
+      <nav class="locations" id="locations" aria-label="门店视角" hidden>
+        <button class="small-btn shop-btn" id="view-main" type="button" aria-pressed="true" data-alert="none">
+          <span class="alert-dot" id="dot-main" hidden></span>
+          <span>路边老店</span>
+          <span class="shop-badge" id="badge-main">排 0</span>
+          <span class="shop-key" aria-hidden="true">1</span>
+        </button>
+        <button class="small-btn shop-btn" id="view-branch" type="button" aria-pressed="false" data-alert="none">
+          <span class="alert-dot" id="dot-branch" hidden></span>
+          <span>车站分店</span>
+          <span class="shop-badge" id="badge-branch">排 0</span>
+          <span class="shop-key" aria-hidden="true">2</span>
+        </button>
+        <span id="location-alert" hidden></span>
+        <span id="location-total"></span>
+      </nav>
+      <div class="bookline">
+        <span class="preview-label" id="demo-tag" hidden>扩张试玩</span>
+        <span>本店营收 <b id="income">$0</b></span>
+        <span>经营成本 <b id="outlay">$0</b></span>
+        <span>经营利润 <b id="profit">$0</b></span>
+        <span id="floor-size">3 桌</span>
+      </div>
+      <div class="scene" id="scene">
+        <canvas id="shop" tabindex="0" aria-label="汉堡店平面图，可以点选工位"></canvas>
+        <div class="veil" id="veil">
+          <div class="card" id="dialog-card" role="region" aria-labelledby="dialog-title">
+            <h2 id="dialog-title">五分钟的夜班</h2>
+            <p id="dialog-text">点选工位，或用 WASD 移动、按 E 操作。先烤汉堡，再到取餐架取餐，最后交给客人。</p>
+            <div class="ledger" id="shift-ledger" hidden></div>
+            <p class="plan-hint" id="plan-hint" hidden></p>
+            <form class="trial-plan" id="trial-plan" hidden>
+              <label class="setting">你亲自经营<select id="trial-player"><option value="branch">车站分店</option><option value="main">路边老店</option></select></label>
+              <label class="setting">调往车站的员工<select id="trial-worker"></select></label>
+              <p id="trial-coverage"></p>
+              <div class="card-actions">
+                <button class="primary" id="trial-submit" type="submit">开始双店营业</button>
+                <button class="small-btn" id="trial-back" type="button">返回</button>
+              </div>
+            </form>
+            <div class="card-actions" id="dialog-actions">
+              <button id="play" class="primary" type="button">开门营业</button>
+              <button id="preview-start" class="small-btn" type="button">扩张试玩 · 双店开局</button>
+              <button id="trial-open" class="small-btn" type="button" hidden>筹备车站分店</button>
+              <button id="solo-play" class="small-btn" type="button" hidden>仅开路边老店</button>
+              <button id="card-export" class="small-btn" type="button" hidden>导出本班 JSON</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="fastbar" aria-label="触屏工位">
+        <button data-dest="grill">烤台</button><button data-dest="rack">取餐架</button><button data-dest="counter">堂食</button><button data-dest="window">车窗</button><button id="use-near">长按操作</button>
+      </div>
+      <div class="floor-foot">
+        <span id="prompt">点工位自动走过去操作 · WASD / 方向键移动 · E 交互</span>
+        <div class="floor-actions">
+          <button type="button" id="leave-demo" class="small-btn" hidden>退出试玩</button>
+          <button type="button" id="mute-toggle" class="small-btn" aria-pressed="false" title="快捷键 M">音效：开</button>
+          <button type="button" id="pause" class="small-btn" disabled>暂停</button>
+          <button type="button" id="again" class="small-btn" disabled>重开本班</button>
+          <button type="button" id="reset-save" class="small-btn" disabled>新开一档</button>
+        </div>
+      </div>
+    </section>
+    <aside class="sidebar" aria-label="经营面板">
+      <section class="panel">
+        <div class="panel-head"><h3>出餐情况</h3><small id="phase">待营业</small></div>
+        <div class="queues">
+          <div class="queue" id="dine-tile"><span>堂食排队</span><strong id="dine">0 人</strong><span id="dine-order" hidden></span></div>
+          <div class="queue"><span id="drive-label">汽车取餐</span><strong id="drive">尚未开放</strong></div>
+          <div class="queue"><span>取餐架</span><strong id="shelf">0 / 4 份</strong></div>
+          <div class="queue"><span>你手上</span><strong id="carry">0 / 3 份</strong></div>
+        </div>
+        <section class="drive-preview" id="drive-preview" aria-labelledby="drive-preview-title" hidden>
+          <h4 id="drive-preview-title">车窗接下来三单</h4>
+          <ol><li id="drive-preview-0"></li><li id="drive-preview-1"></li><li id="drive-preview-2"></li></ol>
+          <p id="drive-pickup"></p>
+        </section>
+        <div class="traffic-status"><span id="traffic-tier">普通客流</span><span id="missed">流失 0 单</span></div>
+        <p id="demand-note">正在观察出餐速度</p>
+        <p id="capacity-note" hidden></p>
+        <p id="retention" hidden></p>
+        <p id="bottleneck">汽车窗口将在开店 1 分钟后开放。</p>
+        <p class="build-idea" id="build-idea"></p>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h3>升级店铺</h3><small id="upgrade-count">0 / 16</small></div>
+        <div class="upgrade-tabs" role="group" aria-label="升级类别">
+          <button type="button" id="tab-kitchen" aria-controls="upgrades-kitchen" aria-pressed="true">厨房</button>
+          <button type="button" id="tab-shop" aria-controls="upgrades-shop" aria-pressed="false">店面</button>
+          <button type="button" id="tab-expand" aria-controls="upgrades-expand" aria-pressed="false">扩建</button>
+          <button type="button" id="tab-team" aria-controls="upgrades-team" aria-pressed="false">人手</button>
+          <button type="button" id="tab-menu" aria-controls="upgrades-menu" aria-pressed="false">菜单</button>
+        </div>
+        <div class="upgrades" id="upgrades-kitchen">
+          <button type="button" class="buy" id="buy-grill" disabled><strong>第二台烤炉</strong><span class="price">$64</span><small>一次开烤两份汉堡</small></button>
+          <button type="button" class="buy" id="buy-heat" disabled><strong>烤炉提速</strong><span class="price">$52</span><small>下一炉起，每炉从 6.7 秒缩至 4.5 秒</small></button>
+          <button type="button" class="buy" id="buy-shelf" disabled><strong>加大取餐架</strong><span class="price">$38</span><small>容量由 4 份增至 7 份</small></button>
+          <button type="button" class="buy" id="buy-tray" disabled><strong>大号托盘</strong><span class="price">$44</span><small>每种餐品的携带上限从 3 份增至 5 份</small></button>
+        </div>
+        <div class="upgrades" id="upgrades-shop" hidden>
+          <button type="button" class="buy" id="buy-table" disabled><strong>加一张圆桌</strong><span class="price">$58</span><small id="table-note">第 2 班开放 · 客满时多接待一桌</small></button>
+          <button type="button" class="buy" id="buy-seats" disabled><strong>扩充第五桌</strong><span class="price">$84</span><small id="seats-note">第 3 班开放 · 继续提升堂食容量</small></button>
+          <button type="button" class="buy" id="buy-seat6" disabled><strong>增设第六桌</strong><span class="price">$180</span><small id="seat6-note">扩充堂食容量至 6 桌</small></button>
+          <button type="button" class="buy" id="buy-dining-room" disabled><strong>扩建堂食区</strong><span class="price">$420</span><small id="dining-room-note">再增加两桌，总共可接待 8 桌</small></button>
+          <button type="button" class="buy" id="buy-menu" disabled><strong>车道菜单牌</strong><span class="price">$50</span><small>汽车多等 14 秒，每单多收 $3</small></button>
+          <button type="button" class="buy" id="buy-lane" disabled><strong>改造老店车道</strong><span class="price">$580</span><small id="lane-note">第 3 班开放 · 车辆靠窗更快</small></button>
+          <button type="button" class="buy" id="buy-bus" disabled><strong>自助回收台</strong><span class="price">$72</span><small>顾客离桌 6 秒后，桌位自动腾空</small></button>
+        </div>
+        <div class="upgrades" id="upgrades-expand" hidden>
+          <p class="shop-costs">两店共用资金。扩建会增加每班租金和水电费，员工按在岗时间计薪。</p>
+          <button type="button" class="buy" id="buy-hall12" disabled><strong>南侧花园 · 12 桌</strong><span class="price">$780</span><small id="hall12-note">加建 4 桌，接待停留更久、另付座位费的聚餐客人</small></button>
+          <button type="button" class="buy" id="buy-hall16" disabled><strong>沿街露台 · 16 桌</strong><span class="price">$1250</span><small id="hall16-note">再增 4 桌，吸引更多聚餐客人</small></button>
+          <button type="button" class="buy" id="buy-counterB" disabled><strong>第二堂食柜台</strong><span class="price">$660</span><small id="counterB-note">独立排队与交餐，增聘或调派堂食员工可并行出餐</small></button>
+          <button type="button" class="buy" id="buy-driveB" disabled><strong>双车道取餐</strong><span class="price">$980</span><small id="driveB-note">新开 B 窗，车辆分流，支持两名车窗员工</small></button>
+          <button type="button" class="buy" id="buy-line" disabled><strong>升级中央烤台</strong><span class="price">$890</span><small id="line-note">双烤炉每炉最多出 4 份，提升备餐能力</small></button>
+        </div>
+        <div class="upgrades" id="upgrades-team" hidden>
+          <button type="button" class="buy" id="buy-staff" disabled><strong>雇一位店员</strong><span class="price">$64</span><small>可以分派烤餐、交餐和清桌</small></button>
+          <button type="button" class="buy" id="buy-staff2" disabled><strong>增聘第二位店员</strong><span class="price">$84</span><small id="staff2-note">先雇一位店员</small></button>
+          <button type="button" class="buy" id="buy-staff3" disabled><strong>增聘第三位店员</strong><span class="price">$108</span><small id="staff3-note">第 2 班开放 · 可专人负责车窗</small></button>
+          <button type="button" class="buy" id="buy-staff4" disabled><strong>增聘第四位店员</strong><span class="price">$310</span><small id="staff4-note">支援新增柜台或车道</small></button>
+          <button type="button" class="buy" id="buy-staff5" disabled><strong>增聘第五位店员</strong><span class="price">$460</span><small id="staff5-note">负责第二条出餐线</small></button>
+          <button type="button" class="buy" id="buy-branch-cook" disabled hidden><strong>聘请常驻备餐员工</strong><span class="price">$420</span><small>负责烤台和炸锅，之后每班继续上岗</small></button>
+        </div>
+        <div class="upgrades" id="upgrades-menu" hidden>
+          <button type="button" class="buy" id="buy-fryer" disabled><strong>添置炸锅</strong><span class="price">$96</span><small id="fryer-note">第 2 班开放 · 开售薯条</small></button>
+          <button type="button" class="buy" id="buy-combo" disabled><strong>汉堡薯条套餐</strong><span class="price">$68</span><small id="combo-note">第 3 班开放 · 一份汉堡加一份薯条</small></button>
+          <label class="setting" id="menu-plan-setting" hidden>主推餐品（只影响新订单）
+            <select id="menu-plan"><option value="balanced">均衡供应</option><option value="quick">薯条优先 · 用餐更短</option><option value="combo" id="plan-combo">套餐优先 · 单价更高</option></select>
+          </label>
+        </div>
+        <div class="staffing" id="staffing" hidden>
+          <p id="auto-sold">店员本班交餐 0 份</p>
+          <p class="shop-costs" id="crew-info"></p>
+          <div id="crew-list"></div>
+        </div>
+      </section>
+      <section class="panel" aria-label="游玩记录">
+        <div class="panel-head"><h3>游玩记录</h3><small>本机记录</small></div>
+        <div class="log-actions">
+          <label class="setting">选择记录<select id="log-picker" aria-label="选择游玩记录">
+            <option id="log-current" value="current">本班</option><option id="log-0" value="0" disabled>最近完成</option><option id="log-1" value="1" disabled>更早一班</option><option id="log-2" value="2" disabled>更早两班</option>
+          </select></label>
+          <button type="button" class="small-btn" id="export-log" disabled>导出 JSON</button>
+        </div>
+        <p id="log-info">营业后开始记录。</p>
+      </section>
+    </aside>
+  </div>
+</main>
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const canvas = $('shop');
+const ctx = canvas.getContext('2d');
+const map = {
+  width:900, left:48, right:628, top:91,
+  get bottom() { return shift.purchased.hall16 ? 722 : shift.purchased.hall12 ? 617 : 501; },
+  get height() { return this.bottom + 49; }
+};
+const shiftLength = 300;
+const lastOrderTime = shiftLength - 10;
+const branchCost = 1200;
+const branchHire = 'branch-cook';
+const branchUpgrades = ['grill', 'heat', 'shelf', 'tray', 'fryer', 'combo', branchHire];
+const shopNames = { main: '路边老店', branch: '车站分店' };
+const reach = 40;
+const price = { grill: 64, heat: 52, shelf: 38, tray: 44, table: 58, seats: 84, menu: 50, bus: 72, staff: 64, staff2: 84, staff3: 108, fryer: 96, combo: 68, lane: 580,
+  seat6: 180, 'dining-room': 420, [branchHire]: 420,
+  hall12: 780, hall16: 1250, counterB: 660, driveB: 980, line: 890, staff4: 310, staff5: 460 };
+const upgradeNames = {
+  hall12: '南侧花园', hall16: '沿街露台', counterB: '第二堂食柜台', driveB: '双车道取餐', line: '中央烤台',
+  staff4: '4 号店员', staff5: '5 号店员',
+  grill: '第二台烤炉', heat: '烤炉提速', shelf: '加大取餐架', tray: '大号托盘',
+  table: '第四张圆桌', seats: '第五张圆桌', seat6: '第六张圆桌', 'dining-room': '扩建堂食区',
+  menu: '车道菜单牌', lane: '改造老店车道', bus: '自助回收台',
+  staff: '1 号店员', staff2: '2 号店员', staff3: '3 号店员', [branchHire]: '常驻备餐员工',
+  fryer: '添置炸锅', combo: '汉堡薯条套餐',
+};
+const upgradeItems = Object.keys(price);
+const mainUpgrades = upgradeItems.filter(item => item !== branchHire);
+const diningUpgrades = { table: 4, seats: 5, seat6: 6, 'dining-room': 8, hall12: 12, hall16: 16 };
+const upgradeTabs = ['kitchen', 'shop', 'expand', 'team', 'menu'];
+const staffUpgrades = ['staff', 'staff2', 'staff3', 'staff4', 'staff5'];
+const startingRoles = ['grill', 'counter', 'window'];
+const defaultRoles = [...startingRoles, 'counter', 'window'];
+const employeeRoles = [...startingRoles, 'clean'];
+const storageKey = 'night-shift-burger-checkpoint';
+let demo = false;
+const logKey = 'night-shift-burger-playlogs';
+const muteKey = 'night-shift-burger-muted';
+const menuPlans = ['balanced', 'quick', 'combo'];
+const arrivals = [
+  { channel: 'dine', label: '堂食', clock: 'nextDine', initial: 5, min: 2.2, max: 22 },
+  { channel: 'drive', label: '车窗', clock: 'nextDrive', initial: 4.4, min: 2, max: 23 },
+];
+const observationStep = 12;
+const observationsToKeep = 4;
+const supportMemory = 12;
+const capacitySampleTime = 24;
+const retentionGoal = 93.5;
+const fryTime = 4.2;
+const fryCapacity = 4;
+const meals = {
+  burger: { name: '汉堡', token: '汉', burgers: 1, fries: 0, dine: 12, drive: 15, eat: 11 },
+  fries: { name: '薯条', token: '薯', burgers: 0, fries: 1, dine: 9, drive: 11, eat: 8 },
+  combo: { name: '汉堡薯条套餐', token: '套', burgers: 1, fries: 1, dine: 18, drive: 21, eat: 13 },
+};
+const lossCauseLabels = {
+  main: {
+    dine: {
+      no_free_table: '堂食·无空桌',
+      dirty_table: '堂食·桌子待清洁',
+      waiting_food: '堂食·等餐太久',
+      waiting_service: '堂食·有餐待交',
+    },
+    drive: {
+      waiting_food: '车窗·等餐太久',
+      waiting_service: '车窗·有餐待交',
+      lane_approach: '车窗·靠窗较慢',
+    },
+  },
+  branch: {
+    drive: {
+      waiting_food: '等餐太久（缺餐）',
+      waiting_service: '取餐较慢（待交）',
+      lane_approach: '进队较慢',
+    },
+  },
+};
+const station = {
+  counterB: { name:'堂食 B 柜', x:397, y:203, box:{ x:344, y:228, w:109, h:43 }, upgrade:'counterB' },
+  windowB: { name:'汽车 B 窗', x:566, y:264, box:{ x:601, y:230, w:41, h:71 }, upgrade:'driveB' },
+  grill:   { name: '烤台', x: 165, y: 192, box: { x: 88, y: 106, w: 153, h: 59 } },
+  rack:    { name: '取餐架', x: 342, y: 181, box: { x: 278, y: 106, w: 128, h: 48 } },
+  counter: { name: '堂食柜台', x: 166, y: 246, box: { x: 85, y: 268, w: 169, h: 47 } },
+  window:  { name: '汽车窗口', x: 566, y: 168, box: { x: 601, y: 120, w: 41, h: 94 } },
+  table0:  { name: '西侧圆桌', x: 333, y: 401, circle: { x: 333, y: 354, r: 31 }, table: 0 },
+  table1:  { name: '东侧圆桌', x: 510, y: 399, circle: { x: 510, y: 351, r: 31 }, table: 1 },
+  table2:  { name: '里侧圆桌', x: 434, y: 499, circle: { x: 434, y: 453, r: 31 }, table: 2 },
+  table3:  { name: '加装圆桌', x: 559, y: 498, circle: { x: 559, y: 451, r: 31 }, table: 3 },
+  table4:  { name: '加座区圆桌', x: 230, y: 494, circle: { x: 230, y: 446, r: 31 }, table: 4 },
+  table5:  { name: '六号桌', x: 253, y: 398, circle: { x: 224, y: 368, r: 23 }, table: 5 },
+  table6:  { name: '七号桌', x: 418, y: 388, circle: { x: 417, y: 345, r: 25 }, table: 6 },
+  table7:  { name: '八号桌', x: 327, y: 498, circle: { x: 327, y: 456, r: 24 }, table: 7 },
+  fryer:   { name: '炸锅', x: 277, y: 183, box: { x: 266, y: 216, w: 64, h: 39 }, upgrade: 'fryer' },
+};
+for (let i = 8; i < 16; i++) {
+  const x = 132 + (i % 4) * 138;
+  const y = i < 12 ? 571 : 676;
+  station['table' + i] = { name: (i + 1) + ' 号桌', x, y:y + 39, circle:{ x, y, r:25 }, table:i };
+}
+const tables = Array.from({length:16}, (_, i) => 'table' + i);
+const stations = Object.values(station);
+const outfits = ['#9ac8d3', '#cf9076', '#c8b9e4', '#8ebc9f', '#d6bb73'];
+const cars = ['#a1c4cc', '#d68676', '#c7b1d9', '#a5bb87', '#dbb97d'];
+const keys = new Set();
+const directions = {
+  arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0],
+  arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1],
+};
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+
+/* ---------- Web Audio procedural sound effects ---------- */
+const sound = (() => {
+  let ac = null;
+  let muted = false;
+  const lastAt = Object.create(null);
+  try { muted = window.localStorage.getItem(muteKey) === '1'; } catch { muted = false; }
+
+  function ensure() {
+    if (muted) return null;
+    if (!ac) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      try { ac = new Ctx(); } catch { return null; }
+    }
+    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    return ac;
+  }
+
+  function tone(freq, startOffset, duration, type, gainValue, endFreq = null) {
+    const context = ensure();
+    if (!context) return;
+    const now = context.currentTime + startOffset;
+    const osc = context.createOscillator();
+    const gain = context.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(gainValue, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(context.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function canPlay(name, cooldownMs) {
+    if (muted) return false;
+    const now = performance.now();
+    if (now - (lastAt[name] || 0) < cooldownMs) return false;
+    lastAt[name] = now;
+    return true;
+  }
+
+  return {
+    isMuted() { return muted; },
+    unlock() { if (!muted) ensure(); },
+    toggle() {
+      muted = !muted;
+      try { window.localStorage.setItem(muteKey, muted ? '1' : '0'); } catch { /* ignore */ }
+      if (!muted) { ensure(); tone(660, 0, 0.08, 'sine', 0.06, 880); }
+      return muted;
+    },
+    play(kind, background = false) {
+      const scale = background ? 0.55 : 1;
+      if (kind === 'ready') {
+        if (!canPlay('ready', 140)) return;
+        tone(740, 0, 0.07, 'triangle', 0.055 * scale);
+        tone(988, 0.055, 0.1, 'sine', 0.055 * scale);
+      } else if (kind === 'serve') {
+        if (!canPlay('serve', 90)) return;
+        tone(880, 0, 0.06, 'sine', 0.075 * scale);
+        tone(1318, 0.05, 0.13, 'triangle', 0.07 * scale);
+      } else if (kind === 'warn') {
+        if (!canPlay('warn', 1400)) return;
+        tone(392, 0, 0.09, 'triangle', 0.065 * scale, 349);
+        tone(330, 0.11, 0.11, 'triangle', 0.06 * scale, 311);
+      } else if (kind === 'lost') {
+        if (!canPlay('lost', 320)) return;
+        tone(294, 0, 0.11, 'triangle', 0.085 * scale, 233);
+        tone(220, 0.1, 0.18, 'sine', 0.08 * scale, 165);
+      } else if (kind === 'upgrade') {
+        if (!canPlay('upgrade', 120)) return;
+        tone(523, 0, 0.09, 'triangle', 0.075);
+        tone(659, 0.07, 0.09, 'triangle', 0.075);
+        tone(784, 0.14, 0.16, 'sine', 0.08);
+      } else if (kind === 'open') {
+        if (!canPlay('open', 250)) return;
+        tone(523, 0, 0.09, 'sine', 0.07);
+        tone(659, 0.08, 0.14, 'sine', 0.07);
+      } else if (kind === 'switch') {
+        if (!canPlay('switch', 60)) return;
+        tone(540, 0, 0.045, 'sine', 0.04, 620);
+      }
+    },
+  };
+})();
+
+function initialOpening() {
+  return { night: 1, money: 24, owned: [], roles: [], trafficTier: 0, branch: null };
+}
+
+let opening = loadOpening();
+let history = loadHistory();
+let shift = newShift('ready', opening);
+let mainShop = shift;
+let branchShop = null;
+let trialPlan = null;
+let planning = false;
+let viewedShop = 'main';
+let activeUpgradeTab = 'kitchen';
+let previous;
+let uiDue = 0;
+let resetArmedUntil = 0;
+let resetTimer = null;
+
+function newActor(x, y) {
+  return { x, y, carry: 0, fries: 0, path: [], goal: null, actAt: null, stride: 0 };
+}
+
+const ranks = ['见习','熟练','资深','主管','店长'];
+const milestones = [0, 36, 100, 195, 330];
+const courses = [110, 240, 440, 760];
+const salaries = [60, 82, 106, 135, 168];
+function grade(worker) {
+  return milestones.reduce((level, goal, i) => worker.xp >= goal ? i : level, 0);
+}
+
+function giveExperience(worker, amount) {
+  const before = grade(worker);
+  worker.xp = Math.min(330, worker.xp + amount);
+  const after = grade(worker);
+  if (before === after) return;
+  record('promotion', {employee:worker.key, rank:ranks[after], xp:worker.xp});
+  spark(worker.x, worker.y - 25, ranks[after] + ' ↑', 'gold');
+  refreshCapacity();
+}
+
+function train(i) {
+  const worker = shift.staff[i];
+  if (!worker || shift.mode !== 'running') return;
+  const level = grade(worker);
+  const cost = courses[level];
+  if (!cost || shift.money < cost) return;
+  shift.money -= cost;
+  shift.investment += cost;
+  shift.upgradeList.push({item:'training', name:worker.label + ' · ' + ranks[level+1], cost, t:logNumber(shift.time)});
+  giveExperience(worker, milestones[level+1] - worker.xp);
+  record('training', {employee:worker.key, level:level+1, cost, cash:shift.money});
+  notify(worker.label + ' 已晋升' + ranks[level+1] + '。');
+  renderUI();
+}
+
+function crewProgress() {
+  const progress = {...opening.experience};
+  for (const shop of [mainShop, branchShop]) {
+    if (shop) for (const w of shop.staff) progress[w.key] = w.xp;
+  }
+  return progress;
+}
+
+function createStaff(index, role, key = 'main-' + index) {
+  const stored = opening?.experience?.[key];
+  const xp = Number.isFinite(stored) ? clamp(Math.floor(stored), 0, 330) : 0;
+  return { ...newActor(467 + index * 25, 213), key, xp, role, readyAt: 0, status: '准备上岗' };
+}
+
+function sanitizePlan(plan, owned) {
+  if (!plan || !['main', 'branch'].includes(plan.player)) return null;
+  let worker = null;
+  if (Number.isInteger(plan.worker) && plan.worker >= 0 && plan.worker < staffUpgrades.length
+      && owned.includes(staffUpgrades[plan.worker])) {
+    worker = plan.worker;
+  }
+  return { player: plan.player, worker };
+}
+
+function loadOpening() {
+  const initial = initialOpening();
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(storageKey));
+    if (!Number.isSafeInteger(saved?.night) || saved.night < 2 || !Number.isSafeInteger(saved.money) || !Array.isArray(saved.owned) || !Array.isArray(saved.roles)) return initial;
+    const owned = mainUpgrades.filter(item => saved.owned.includes(item));
+    const trafficTier = [0, 1, 2].includes(saved.trafficTier) ? saved.trafficTier : 0;
+    let branch = null;
+    if (saved.branch && Array.isArray(saved.branch.owned)) {
+      const bOwned = saved.branch.owned.filter(item => branchUpgrades.includes(item));
+      const bMenuPlan = bOwned.includes('fryer') && menuPlans.includes(saved.branch.menuPlan)
+        && (saved.branch.menuPlan !== 'combo' || bOwned.includes('combo'))
+        ? saved.branch.menuPlan : 'balanced';
+      branch = {
+        owned: bOwned,
+        menuPlan: bMenuPlan,
+        rate: Number.isFinite(saved.branch.rate) ? clamp(saved.branch.rate, 4, 23) : null,
+        capacityProfile: saved.branch.capacityProfile ?? null,
+        target: Number.isInteger(saved.branch.target) ? clamp(saved.branch.target, 24, 170) : null,
+        lastPlan: sanitizePlan(saved.branch.lastPlan, owned),
+      };
+    }
+    return {
+      night: saved.night, money: saved.money, owned, roles: saved.roles, experience:saved.experience ?? {},
+      trafficTier, rates: saved.rates, capacityProfiles: saved.capacityProfiles,
+      target: saved.target, menuPlan: saved.menuPlan, branch,
+    };
+  } catch {
+    return initial;
+  }
+}
+
+function defaultBranchPlan(checkpoint) {
+  const hasCook = !!checkpoint.branch?.owned?.includes(branchHire);
+  const saved = sanitizePlan(checkpoint.branch?.lastPlan, checkpoint.owned);
+  if (saved) {
+    if (saved.player === 'main' && saved.worker === null && !hasCook) {
+      const fallbackWorker = staffUpgrades.findIndex(item => checkpoint.owned.includes(item));
+      return fallbackWorker >= 0 ? { player: 'main', worker: fallbackWorker } : { player: 'branch', worker: null };
+    }
+    return saved;
+  }
+  return { player: hasCook ? 'main' : 'branch', worker: null };
+}
+
+function describePlan(plan, checkpoint) {
+  const hasCook = !!checkpoint.branch?.owned?.includes(branchHire);
+  const who = '你在' + shopNames[plan.player];
+  const branchStaff = hasCook
+    ? (plan.worker === null ? '车站常驻备餐' : '车站常驻 + 调派 ' + (plan.worker + 1) + ' 号店员')
+    : (plan.worker === null ? '车站由你备餐' : '调派 ' + (plan.worker + 1) + ' 号店员赴车站');
+  return who + ' · ' + branchStaff;
+}
+
+function nextOpening() {
+  const main = mainShop;
+  const roles = [...opening.roles];
+  for (const worker of main.staff) {
+    if (Number.isInteger(worker.slot)) roles[worker.slot] = worker.role;
+  }
+  const mainRetention = retention(main);
+  const mainOwned = mainUpgrades.filter(item => main.purchased[item]);
+  let branch = opening.branch;
+  if (branchShop) {
+    const bFlow = branchShop.demand.drive;
+    const { withPlayer, staffOnly } = capacityRates(bFlow.profile);
+    const bOpeningRate = withPlayer === null ? bFlow.rate : Math.min(bFlow.rate, Math.max(8, (staffOnly ?? 0) * 1.12));
+    const bRetention = retention(branchShop);
+    branch = {
+      owned: branchUpgrades.filter(item => branchShop.purchased[item]),
+      menuPlan: branchShop.menuPlan,
+      rate: logNumber(bOpeningRate),
+      capacityProfile: { key: bFlow.profile.key, ...capacityRates(bFlow.profile) },
+      target: branchShop.sold >= 8
+        ? clamp(Math.round(branchShop.sold * ((bRetention ?? 0) >= 92 ? 1.04 : .9)), 24, 170)
+        : (opening.branch?.target ?? 28),
+      lastPlan: sanitizePlan(trialPlan, mainOwned),
+    };
+  }
+  return {
+    night: main.night + 1, money: main.money, owned: mainOwned, experience:crewProgress(),
+    roles, trafficTier: main.trafficTier, menuPlan: main.menuPlan, branch,
+    rates: Object.fromEntries(arrivals.map(({ channel, initial }) => {
+      const { rate, profile } = main.demand[channel];
+      const { withPlayer, staffOnly } = capacityRates(profile);
+      const openingRate = withPlayer === null ? rate : Math.min(rate, Math.max(initial, (staffOnly ?? 0) * 1.12));
+      return [channel, openingRate];
+    })),
+    capacityProfiles: Object.fromEntries(arrivals.map(({ channel }) => {
+      const profile = main.demand[channel].profile;
+      return [channel, { key: profile.key, ...capacityRates(profile) }];
+    })),
+    target: main.sold >= 8 ? clamp(Math.round(main.sold * (mainRetention >= 92 ? 1.02 : .88)), 18, 310)
+      : salesGoal(main.night + 1, main.trafficTier),
+  };
+}
+
+function availableTraffic(staff, purchased, site = 'main') {
+  const roles = new Set(staff.map(worker => worker.role));
+  if (site === 'branch') return roles.has('grill') && roles.has('window') ? 2 : 0;
+  if (purchased.bus && startingRoles.every(role => roles.has(role))) return 2;
+  if (roles.has('grill') && (roles.has('counter') || roles.has('window'))) return 1;
+  return 0;
+}
+
+function salesGoal(night, tier) {
+  const base = Math.min(50, 24 + (night - 1) * 7);
+  if (tier === 2) return 58;
+  return base + (tier === 1 ? 6 : 0);
+}
+
+function emptyMetrics() {
+  return Object.fromEntries(arrivals.map(({ channel }) => [channel, { arrived: 0, sold: 0, lost: 0, wait: 0, queueSeconds: 0, playerSeconds: 0 }]));
+}
+
+function emptyLossCauses() {
+  return {
+    dine: { no_free_table: 0, dirty_table: 0, waiting_food: 0, waiting_service: 0 },
+    drive: { waiting_food: 0, waiting_service: 0, lane_approach: 0 },
+  };
+}
+
+function emptyChannelTotals() {
+  return {
+    dine: { arrived: 0, sold: 0, lost: 0, wait: 0 },
+    drive: { arrived: 0, sold: 0, lost: 0, wait: 0 },
+  };
+}
+
+function capacityProfile(channel, staff, purchased, menuPlan, saved) {
+  const roles = staff.map(worker => worker.role).sort();
+  const skillMix = staff.map(worker => worker.role + grade(worker)).sort().join(',');
+  const upgrades = upgradeItems.filter(item => purchased[item]);
+  const key = [skillMix, upgrades.join(','), menuPlan].join('|');
+  const canRunAlone = roles.includes('grill') && roles.includes(channel === 'drive' ? 'window' : 'counter');
+  const sample = name => {
+    const rate = saved?.key === key ? saved[name] : null;
+    if (!Number.isFinite(rate) || rate < 0 || rate > 60) return { seconds: 0, sold: 0 };
+    return { seconds: capacitySampleTime, sold: rate * capacitySampleTime / 60 };
+  };
+  return { key, canRunAlone, withPlayer: sample('withPlayer'), staffOnly: sample('staffOnly') };
+}
+
+function capacityRates(profile) {
+  const estimate = sample => sample.seconds + .001 >= capacitySampleTime ? sample.sold * 60 / sample.seconds : null;
+  return { withPlayer: estimate(profile.withPlayer), staffOnly: profile.canRunAlone ? estimate(profile.staffOnly) : 0 };
+}
+
+function reportedCapacity(profile) {
+  return Object.fromEntries(Object.entries(capacityRates(profile)).map(([type, rate]) => [type, rate === null ? null : logNumber(rate)]));
+}
+
+function refreshCapacity() {
+  for (const { channel } of arrivals) {
+    const lane = shift.demand[channel];
+    const updated = capacityProfile(channel, shift.staff, shift.purchased, shift.menuPlan);
+    if (updated.key !== lane.profile.key) lane.profile = updated;
+  }
+}
+
+function fixedCosts(shop) {
+  const u = shop.purchased;
+  const wages = shop.staff.reduce((sum, w) => sum + salaries[grade(w)], 0);
+  const rent = shop.site === 'branch' ? 96 : (shop.night === 1 ? 0 : 65) + (u.hall12 ? 58 : 0) + (u.hall16 ? 85 : 0);
+  const utilities = (shop.night === 1 ? 0 : 18) + (u.grill ? 14 : 0) + (u.fryer ? 16 : 0)
+    + (u.line ? 36 : 0) + (u.counterB ? 14 : 0) + (u.driveB ? 22 : 0);
+  return {wages, rent, utilities};
+}
+
+function chargeOverhead(dt) {
+  const rates = fixedCosts(shift);
+  for (const kind of ['wages','rent','utilities']) {
+    shift.accrued[kind] += rates[kind] * dt / shiftLength;
+    const billed = Math.floor(shift.accrued[kind] + .000001);
+    shift.money -= billed - shift.costs[kind];
+    shift.costs[kind] = billed;
+  }
+}
+
+function operatingCost(shop) {
+  const {ingredients, wages, rent, utilities} = shop.costs;
+  return ingredients + wages + rent + utilities;
+}
+
+function profit(shop) { return shop.revenue - operatingCost(shop); }
+
+function newShift(mode, checkpoint, wallet = { cash: checkpoint.money }) {
+  const purchased = Object.fromEntries(checkpoint.owned.map(item => [item, true]));
+  const windowAt = checkpoint.night === 1 ? 60 : 18;
+  const staff = staffUpgrades.filter(item => purchased[item]).map((_, index) => {
+    const role = checkpoint.roles[index];
+    return { ...createStaff(index, employeeRoles.includes(role) ? role : defaultRoles[index]), slot: index, label: (index + 1) + ' 号店员' };
+  });
+  const trafficTier = Math.max(checkpoint.trafficTier ?? 0, availableTraffic(staff, purchased, 'main'));
+  const menuPlan = purchased.fryer && menuPlans.includes(checkpoint.menuPlan) && (checkpoint.menuPlan !== 'combo' || purchased.combo)
+    ? checkpoint.menuPlan : 'balanced';
+  const demand = Object.fromEntries(arrivals.map(({ channel, initial, min, max }) => {
+    const previousRate = checkpoint.rates?.[channel];
+    const rate = Number.isFinite(previousRate) ? clamp(previousRate * .92, min, rateLimit(channel, purchased)) : initial;
+    const profile = capacityProfile(channel, staff, purchased, menuPlan, checkpoint.capacityProfiles?.[channel]);
+    return [channel, { rate, capacity: rate, profile, trend: 'observe' }];
+  }));
+  const goal = Number.isInteger(checkpoint.target) ? clamp(checkpoint.target, 18, 310) : salesGoal(checkpoint.night, trafficTier);
+  const tableCount = Math.max(3, ...Object.entries(diningUpgrades).filter(([item]) => purchased[item]).map(([, count]) => count));
+  return {
+    mode, time: 0, night: checkpoint.night, goal, windowAt, trafficTier, demand, menuPlan, site: 'main', hasPlayer: true,
+    get money() { return wallet.cash; }, set money(value) { wallet.cash = value; }, revenue: 0, investment: 0, openingCost: 0,
+    costs:{ingredients:0, wages:0, rent:0, utilities:0}, accrued:{wages:0, rent:0, utilities:0},
+    upgradeList: [], servedByBay:{dine:[0,0], drive:[0,0]}, groups:0,
+    navigation: [], ready: 0, capacity: purchased.shelf ? 7 : 4, friesReady: 0, frying: null,
+    grills: Array(purchased.grill ? 2 : 1).fill(null), player: newActor(197, 210), staff,
+    seats: Array(tableCount).fill(null), dirtySince: [], dine: [], drive: [], departures: [],
+    nextDine: .15, nextDrive: windowAt + .15, schedules: { dine: 0, drive: 0 },
+    serial: 0, sold: 0, autoSold: 0, missed: 0, closingUnserved: 0, lastLostAt: -Infinity,
+    totals: emptyChannelTotals(),
+    lossCauses: emptyLossCauses(),
+    lossByReason: { walkout: 0, queue_full: 0 },
+    lastSupport: { dine: -Infinity, drive: -Infinity, kitchen: -Infinity },
+    observation: { start: 0, next: observationStep, recent: [], metrics: emptyMetrics() },
+    log: { events: [], samples: [], nextSample: 5, omitted: 0 }, purchased, toast: null, sparks: [],
+  };
+}
+
+function createBranch(checkpoint, wallet, plan, transfer) {
+  const savedBranch = checkpoint.branch;
+  const branch = newShift('running', {
+    night: checkpoint.night,
+    money: wallet.cash,
+    owned: savedBranch?.owned ?? [],
+    roles: [],
+    menuPlan: savedBranch?.menuPlan ?? 'balanced',
+  }, wallet);
+  branch.site = 'branch';
+  branch.hasPlayer = plan.player === 'branch';
+  branch.windowAt = 0;
+  branch.nextDine = Infinity;
+  branch.nextDrive = .2;
+  branch.goal = Number.isInteger(savedBranch?.target) ? clamp(savedBranch.target, 24, 170) : 28;
+  branch.seats = [];
+  branch.staff = [{ ...createStaff(0, 'window', 'branch-window'), label: '车站店员' }];
+  if (transfer) branch.staff.push({ ...createStaff(1, 'grill', transfer.key), label: transfer.label + '（调派）' });
+  if (branch.purchased[branchHire]) addBranchCook(branch);
+  const startRate = Number.isFinite(savedBranch?.rate) ? clamp(savedBranch.rate * .92, 4, 23) : 8;
+  branch.demand.drive.rate = startRate;
+  branch.demand.drive.capacity = startRate;
+  branch.demand.drive.profile = capacityProfile('drive', branch.staff, branch.purchased, branch.menuPlan, savedBranch?.capacityProfile);
+  branch.trafficTier = availableTraffic(branch.staff, branch.purchased, 'branch');
+  branch.openingCost = savedBranch ? 0 : branchCost;
+  branch.investment = branch.openingCost;
+  return branch;
+}
+
+function addBranchCook(shop) {
+  shop.staff.push({ ...createStaff(shop.staff.length, 'grill', 'branch-cook'), label: '常驻备餐员工', fixedRole: true });
+}
+
+const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const open = (shop = shift) => shop.time >= shop.windowAt;
+const carryLimit = (shop = shift) => shop.purchased.tray ? 5 : 3;
+const cookTime = (shop = shift) => shop.purchased.heat ? 4.5 : 6.7;
+const built = entry => !(shift.site === 'branch' && entry === station.counter)
+  && (entry.table === undefined || entry.table < shift.seats.length) && (!entry.upgrade || !!shift.purchased[entry.upgrade]);
+
+function walkable(x, y) {
+  if (x < map.left || x > map.right || y < map.top || y > map.bottom) return false;
+  for (const entry of stations) {
+    if (!built(entry)) continue;
+    const { box, circle } = entry;
+    if (box && x >= box.x - 10 && x <= box.x + box.w + 10 && y >= box.y - 10 && y <= box.y + box.h + 10) return false;
+    if (circle && Math.hypot(x - circle.x, y - circle.y) <= circle.r + 10) return false;
+  }
+  return true;
+}
+
+function clearPath(from, to) {
+  if (!walkable(to.x, to.y)) return false;
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const lengthSquared = dx * dx + dy * dy;
+  if (!lengthSquared) return true;
+  for (const entry of stations) {
+    if (!built(entry)) continue;
+    const { box, circle } = entry;
+    if (circle) {
+      const along = clamp(((circle.x - from.x) * dx + (circle.y - from.y) * dy) / lengthSquared, 0, 1);
+      if (Math.hypot(from.x + dx * along - circle.x, from.y + dy * along - circle.y) <= circle.r + 10) return false;
+    } else {
+      const [nearX, farX] = axisInterval(from.x, dx, box.x - 10, box.x + box.w + 10);
+      const [nearY, farY] = axisInterval(from.y, dy, box.y - 10, box.y + box.h + 10);
+      if (Math.max(0, nearX, nearY) <= Math.min(1, farX, farY)) return false;
+    }
+  }
+  return true;
+}
+
+function axisInterval(start, change, min, max) {
+  if (change === 0) return start >= min && start <= max ? [-Infinity, Infinity] : [Infinity, -Infinity];
+  const a = (min - start) / change;
+  const b = (max - start) / change;
+  return [Math.min(a, b), Math.max(a, b)];
+}
+
+function rebuildGrid() {
+  const grid = shift.navigation;
+  grid.length = 0;
+  const gridByCell = new Map();
+  for (let row = 0, y = map.top + 3; y <= map.bottom; row++, y += 20) {
+    for (let col = 0, x = map.left + 3; x <= map.right; col++, x += 20) {
+      if (!walkable(x, y)) continue;
+      const node = { x, y, row, col, neighbors: [] };
+      grid.push(node);
+      gridByCell.set(row + ':' + col, node);
+    }
+  }
+  for (const node of shift.navigation) {
+    for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+      const neighbor = gridByCell.get((node.row + dy) + ':' + (node.col + dx));
+      if (neighbor && clearPath(node, neighbor)) node.neighbors.push(neighbor);
+    }
+  }
+}
+
+function nearestNode(point, reachable = true) {
+  let best;
+  let minimum = Infinity;
+  for (const node of shift.navigation) {
+    const length = distance(point, node);
+    if (length < minimum && (!reachable || clearPath(point, node))) { minimum = length; best = node; }
+  }
+  return best;
+}
+
+function findPath(from, to) {
+  if (!walkable(to.x, to.y)) return [];
+  if (clearPath(from, to)) return [to];
+  const start = nearestNode(from);
+  const end = nearestNode(to);
+  if (!start || !end) return [];
+  const previousNodes = new Map([[start, null]]);
+  const queue = [start];
+  for (let i = 0; i < queue.length && !previousNodes.has(end); i++) {
+    const node = queue[i];
+    for (const neighbor of node.neighbors) {
+      if (previousNodes.has(neighbor)) continue;
+      previousNodes.set(neighbor, node);
+      queue.push(neighbor);
+    }
+  }
+  if (!previousNodes.has(end)) return [];
+  const path = [to];
+  for (let node = end; node; node = previousNodes.get(node)) path.push(node);
+  path.reverse();
+  for (let i = 0; i < path.length - 2; i++) {
+    while (i + 2 < path.length && clearPath(path[i], path[i + 2])) path.splice(i + 1, 1);
+  }
+  return path;
+}
+
+function walkTo(actor, dest, actAt = null) {
+  actor.goal = dest;
+  actor.actAt = actAt;
+  actor.path = findPath(actor, dest);
+}
+
+function moveActor(actor, dx, dy) {
+  if (walkable(actor.x + dx, actor.y)) actor.x += dx;
+  if (walkable(actor.x, actor.y + dy)) actor.y += dy;
+  actor.stride += Math.hypot(dx, dy) * .18;
+}
+
+function advance(actor, speed, dt) {
+  const point = actor.path[0];
+  if (!point) return;
+  const length = distance(actor, point);
+  if (length <= speed * dt) {
+    actor.stride += length * .18;
+    actor.x = point.x;
+    actor.y = point.y;
+    actor.path.shift();
+    return;
+  }
+  const fraction = speed * dt / length;
+  actor.x += (point.x - actor.x) * fraction;
+  actor.y += (point.y - actor.y) * fraction;
+  actor.stride += speed * dt * .18;
+}
+
+function nearby() {
+  let target = null;
+  let closest = reach;
+  for (const candidate of stations) {
+    if (!built(candidate)) continue;
+    const left = distance(shift.player, candidate);
+    if (left <= closest) { target = candidate; closest = left; }
+  }
+  return target;
+}
+
+function playerStep(dt) {
+  const player = shift.player;
+  let dx = 0;
+  let dy = 0;
+  for (const key of keys) { dx += directions[key][0]; dy += directions[key][1]; }
+  if (dx || dy) {
+    player.path = [];
+    player.goal = null;
+    player.actAt = null;
+    const rate = 168 * dt / Math.hypot(dx, dy);
+    moveActor(player, dx * rate, dy * rate);
+    return;
+  }
+  advance(player, 168, dt);
+  if (player.actAt && !player.path.length) {
+    const job = player.actAt;
+    player.actAt = null;
+    if (distance(player, job) <= reach) playAction(job, 'click');
+  }
+}
+
+function notify(text, tone = '') {
+  shift.toast = { text, tone, until: shift.time + 2.7 };
+}
+
+function logNumber(value) { return Math.round(value * 100) / 100; }
+
+function record(kind, details = {}) {
+  if (shift.log.events.length < 2400) shift.log.events.push({ t: logNumber(shift.time), kind, ...details });
+  else shift.log.omitted++;
+}
+
+function operationState() {
+  return { burgers: shift.ready, fries: shift.friesReady, carryingBurgers: shift.player.carry,
+    carryingFries: shift.player.fries, cooking: shift.grills.filter(Boolean).length, frying: !!shift.frying,
+    sold: shift.sold, dirtyTables: shift.seats.filter(seat => seat === 'dirty').length };
+}
+
+function playAction(target, method) {
+  const before = operationState();
+  const earlier = shift.toast;
+  interact(target);
+  const after = operationState();
+  const changes = Object.fromEntries(Object.keys(before).filter(key => before[key] !== after[key]).map(key => [key, after[key]]));
+  record('action', { method, station: stationName(target), changes, feedback: earlier === shift.toast ? null : shift.toast?.text });
+}
+
+function takeLogSample() {
+  if (shift.time < shift.log.nextSample) return;
+  shift.log.nextSample += 5;
+  const queues = Object.fromEntries(arrivals.map(({ channel }) => {
+    const head = shift[channel][0];
+    return [channel, { size: shift[channel].length, oldestWait: head ? logNumber(shift.time - head.at) : 0,
+      nextMeal: head?.meal.name ?? null, perMinute: logNumber(shift.demand[channel].rate),
+      capacity: reportedCapacity(shift.demand[channel].profile) }];
+  }));
+  shift.log.samples.push({ t: logNumber(shift.time), ...operationState(), queues, cash: shift.money, lost: shift.missed,
+    freeTables: shift.seats.filter(seat => seat === null).length, menuPlan: shift.menuPlan,
+    player: { x: Math.round(shift.player.x), y: Math.round(shift.player.y) }, staffing: shift.staff.map(worker => worker.role) });
+}
+
+function loadHistory() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(logKey));
+    return Array.isArray(saved) ? saved.filter(entry => (entry?.version === 1 || entry?.version === 2 || entry?.version === 3) && Array.isArray(entry.events)).slice(0, 3) : [];
+  } catch { return []; }
+}
+
+function summarizeChannels(shop) {
+  return Object.fromEntries(arrivals.map(({ channel }) => {
+    const t = shop.totals[channel];
+    return [channel, { arrived: t.arrived, sold: t.sold, lost: t.lost, avgWait: t.sold ? logNumber(t.wait / t.sold) : null }];
+  }));
+}
+
+function buildLog(status = shift.mode) {
+  return {
+    game: '夜班汉堡站 · 扩张时代', version: 3, preview:demo, shift: shift.night, status, seconds: logNumber(shift.time),
+    summary: {
+      goal: shift.goal, sold: shift.sold, playerSold: shift.sold - shift.autoSold, employeeSold: shift.autoSold,
+      shop: shift.site, revenue: shift.revenue, investment: shift.investment, openingCost: shift.openingCost,
+      costs:{...shift.costs}, profit:profit(shift), net:profit(shift) - shift.investment,
+      servedByBay:shift.servedByBay, groups:shift.groups, team:shift.staff.map(w => ({id:w.key, job:w.role, xp:w.xp, rank:ranks[grade(w)]})),
+      lost: shift.missed, closingUnserved: shift.closingUnserved, retention: retention(), cash: shift.money, tables: shift.seats.length,
+      byChannel: summarizeChannels(shift),
+      lossCauses: { dine: { ...shift.lossCauses.dine }, drive: { ...shift.lossCauses.drive } },
+      lossByReason: { ...shift.lossByReason },
+      boughtThisShift: shift.upgradeList.map(entry => ({ ...entry })),
+      capacity: Object.fromEntries(arrivals.map(({ channel }) => [channel, reportedCapacity(shift.demand[channel].profile)])),
+      menuPlan: shift.menuPlan, upgrades: upgradeItems.filter(item => shift.purchased[item]), omittedEvents: shift.log.omitted,
+    },
+    events: [...shift.log.events], samples: [...shift.log.samples],
+  };
+}
+
+function buildCombinedLog(status = shift.mode) {
+  const displayed = shift;
+  shift = mainShop;
+  const report = buildLog(status);
+  if (branchShop) {
+    shift = branchShop;
+    report.branch = buildLog(status);
+    report.trial = {
+      ...trialPlan,
+      mainRevenue: mainShop.revenue, branchRevenue: branchShop.revenue,
+      mainInvestment: mainShop.investment, branchInvestment: branchShop.investment,
+      invested: mainShop.investment + branchShop.investment,
+      net: profit(mainShop) + profit(branchShop) - mainShop.investment - branchShop.investment,
+    };
+  }
+  shift = displayed;
+  return report;
+}
+
+function archiveLog(status = 'done') {
+  const report = buildCombinedLog(status);
+  history = [report, ...history].slice(0, 3);
+  if (demo) return;
+  try { window.localStorage.setItem(logKey, JSON.stringify(history)); } catch { /* Keep the current session export available. */ }
+}
+
+function selectedLog() {
+  const selected = $('log-picker').value;
+  if (selected === 'current') {
+    if (shift.mode === 'ready') return null;
+    return shift.mode === 'done' ? history[0] ?? buildCombinedLog() : buildCombinedLog();
+  }
+  return history[Number(selected)] ?? null;
+}
+
+function totalEvents(entry) {
+  if (!entry) return null;
+  return entry.events.length + (entry.branch?.events?.length ?? 0);
+}
+
+function renderLog() {
+  const picker = $('log-picker');
+  const active = shift.mode !== 'ready';
+  $('log-current').disabled = !active;
+  const statusLabels = { restarted: '重开前', reset: '重置前', done: '已结束' };
+  for (let i = 0; i < 3; i++) {
+    const entry = history[i];
+    const option = $('log-' + i);
+    option.disabled = !entry;
+    if (entry) {
+      const tag = statusLabels[entry.status] || '已结束';
+      const dual = entry.branch ? '双店·' : '';
+      setText('log-' + i, '第 ' + entry.shift + ' 班 · ' + dual + tag + ' · ' + totalEvents(entry) + ' 条');
+    }
+  }
+  if (picker.value === '' || picker.value === 'current' && !active) {
+    if (active) picker.value = 'current';
+    else if (history.length) picker.value = '0';
+  }
+  const currentCount = active ? mainShop.log.events.length + (branchShop?.log.events.length ?? 0) : null;
+  const count = picker.value === 'current' ? currentCount : totalEvents(history[Number(picker.value)]);
+  $('export-log').disabled = count === null;
+  setText('log-info', count === null ? '营业后开始记录。' : '已记录 ' + count + ' 条操作与经营事件（含流失归因），可导出查看。');
+}
+
+function exportLog(overrideReport = null) {
+  const report = overrideReport || selectedLog();
+  if (!report) return;
+  const file = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'Night_Shift_Burger_Lamplight_Shift_' + report.shift + '.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+function spark(x, y, label, tone = 'mint') {
+  shift.sparks.push({ x, y, label, tone, at: shift.time });
+}
+
+function grillSpace() {
+  return shift.capacity - shift.ready - shift.grills.reduce((sum,batch) => sum + (batch?.quantity || 0), 0);
+}
+
+function startGrills() {
+  let space = grillSpace();
+  let started = 0;
+  for (let i = 0; i < shift.grills.length; i++) {
+    if (shift.grills[i] || space <= 0) continue;
+    const quantity = Math.min(space, shift.purchased.line ? 2 : 1);
+    shift.grills[i] = { start: shift.time, finish: shift.time + cookTime(), quantity };
+    space -= quantity;
+    started += quantity;
+  }
+  return started;
+}
+
+function frySpace() {
+  return fryCapacity - shift.friesReady - (shift.frying?.quantity ?? 0);
+}
+
+function startFrying() {
+  if (!shift.purchased.fryer || shift.frying || frySpace() <= 0) return 0;
+  const quantity = Math.min(2, frySpace());
+  shift.frying = { quantity, start: shift.time, finish: shift.time + fryTime };
+  return quantity;
+}
+
+function orderMeal(id) {
+  if (shift.menuPlan === 'quick') return id % 8 < 5 ? meals.fries : meals.burger;
+  if (shift.menuPlan === 'combo') return id % 8 < 4 ? meals.combo : id % 8 === 6 ? meals.fries : meals.burger;
+  if (shift.purchased.combo && (id % 8 === 2 || id % 8 === 6)) return meals.combo;
+  if (shift.purchased.fryer && (id % 8 === 3 || id % 8 === 7 || !shift.purchased.combo && id % 8 === 6)) return meals.fries;
+  return meals.burger;
+}
+
+function hasMeal(actor, meal) {
+  return actor.carry >= meal.burgers && actor.fries >= meal.fries;
+}
+
+function packMeal(actor, meal) {
+  const burgers = Math.max(0, meal.burgers - actor.carry);
+  const fries = Math.max(0, meal.fries - actor.fries);
+  if (shift.ready < burgers || shift.friesReady < fries) return false;
+  shift.ready -= burgers;
+  shift.friesReady -= fries;
+  actor.carry += burgers;
+  actor.fries += fries;
+  return burgers + fries > 0;
+}
+
+function takeFood(actor, limit) {
+  const grabbed = Math.min(limit - actor.carry, shift.ready);
+  shift.ready -= grabbed;
+  actor.carry += grabbed;
+  return grabbed;
+}
+
+function canDine(shop = shift) { return shop.seats.includes(null); }
+
+function hasSecond(channel) {
+  return !!(channel === 'dine' ? shift.purchased.counterB : shift.purchased.driveB);
+}
+
+function postFor(channel, bay) {
+  if (channel === 'dine') return bay ? station.counterB : station.counter;
+  return bay ? station.windowB : station.window;
+}
+
+function front(channel, bay) {
+  return shift[channel].find(guest => guest.bay === bay);
+}
+
+function customerAtWindow(guest, channel) {
+  return front(channel, guest.bay) === guest && distance(guest, queueSpot(channel, 0, guest.bay)) <= 23;
+}
+
+function playerSupports(channel) {
+  if (!shift.hasPlayer) return false;
+  const post = channel === 'drive' ? station.window : station.counter;
+  return distance(shift.player, post) <= reach || (hasSecond(channel) && distance(shift.player, postFor(channel,1)) <= reach) || shift.time - Math.max(shift.lastSupport[channel], shift.lastSupport.kitchen) <= supportMemory;
+}
+
+function serve(actor, channel, bay = 0) {
+  const queue = shift[channel];
+  const guest = front(channel, bay);
+  if (!guest || !hasMeal(actor, guest.meal) || !customerAtWindow(guest, channel)) return false;
+  const seat = channel === 'dine' ? shift.seats.indexOf(null) : -1;
+  if (channel === 'dine' && seat < 0) return false;
+  queue.splice(queue.indexOf(guest), 1);
+  const waited = shift.time - guest.at;
+  actor.carry -= guest.meal.burgers;
+  actor.fries -= guest.meal.fries;
+  const base = guest.meal[channel] + (channel === 'drive' && shift.purchased.menu ? 3 : 0);
+  const payment = base + (waited < 15 ? 2 : 0) + (guest.group ? 12 : 0);
+  const ingredients = guest.meal.burgers * 4 + guest.meal.fries * 2 + (guest.group ? 3 : 0);
+  shift.costs.ingredients += ingredients;
+  shift.money -= ingredients;
+  shift.servedByBay[channel][guest.bay]++;
+  if (guest.group) shift.groups++;
+  shift.money += payment;
+  shift.revenue += payment;
+  shift.sold++;
+  if (actor === shift.player) shift.lastSupport[channel] = shift.time;
+  else shift.autoSold++;
+  if (shift.time < lastOrderTime) {
+    const profile = shift.demand[channel].profile;
+    if (playerSupports(channel)) profile.withPlayer.sold++;
+    else if (profile.canRunAlone) profile.staffOnly.sold++;
+  }
+  const metrics = shift.observation.metrics[channel];
+  metrics.sold++;
+  metrics.wait += waited;
+  shift.totals[channel].sold++;
+  shift.totals[channel].wait += waited;
+  record('served', { channel, order: guest.id, meal: guest.meal.name, wait: logNumber(waited), payment, ingredients, bay:guest.bay, group:guest.group,
+    actor: actor === shift.player ? 'player' : 'staff-' + (shift.staff.indexOf(actor) + 1) });
+  if (seat >= 0) {
+    const duration = guest.meal.eat + (guest.group ? 24 : 0);
+    shift.seats[seat] = { done: shift.time + duration, duration, group:guest.group, color:guest.color, meal:guest.meal };
+    const chair = station[tables[seat]].circle;
+    shift.departures.push({ ...guest, mode: 'seat', tx: chair.x + 11, ty: chair.y - 22, born: shift.time });
+  } else {
+    shift.departures.push({ ...guest, mode: 'drive', born: shift.time });
+  }
+  const point = postFor(channel, bay);
+  spark(point.x, point.y - 20, '+$' + payment, 'gold');
+  if (shift.site === viewedShop) sound.play('serve', false);
+  return true;
+}
+
+function clean(which) {
+  if (shift.seats[which] !== 'dirty') return false;
+  shift.seats[which] = null;
+  shift.dirtySince[which] = null;
+  const point = station[tables[which]].circle;
+  spark(point.x, point.y, '已清桌');
+  return true;
+}
+
+function interact(target = nearby()) {
+  if (shift.mode !== 'running') return;
+  if (!target) { notify('靠近工位后按 E，也可以直接点工位。'); return; }
+  const player = shift.player;
+  if (target === station.grill) {
+    const count = startGrills();
+    if (count) {
+      shift.lastSupport.kitchen = shift.time;
+      notify('开烤 ' + count + ' 份，烤好后自动上取餐架。');
+    }
+    else notify(shift.grills.every(Boolean) ? '烤炉正在工作。' : '取餐架没空位，先拿走几份。');
+  } else if (target === station.fryer) {
+    const count = startFrying();
+    if (count) {
+      shift.lastSupport.kitchen = shift.time;
+      notify('开始炸 ' + count + ' 份薯条，约 4 秒后上架。');
+    }
+    else notify(shift.frying ? '炸锅正在工作。' : '薯条区满了，先取走几份。');
+  } else if (target === station.rack) {
+    const limit = carryLimit();
+    const burgers = takeFood(player, limit);
+    const fries = Math.min(shift.friesReady, limit - player.fries);
+    shift.friesReady -= fries;
+    player.fries += fries;
+    if (burgers || fries) {
+      spark(target.x, target.y - 18, '+' + (burgers + fries) + ' 份');
+      if (shift.purchased.fryer) notify('取了 ' + burgers + ' 份汉堡、' + fries + ' 份薯条。');
+    } else {
+      notify(player.carry >= limit || player.fries >= limit ? '没有可拿的餐品，可以先去交餐。' : '取餐架上还没有做好的餐品。');
+    }
+  } else if ([station.counter,station.counterB,station.window,station.windowB].includes(target)) {
+    const channel = target === station.counter || target === station.counterB ? 'dine' : 'drive';
+    const bay = target === station.windowB || target === station.counterB ? 1 : 0;
+    const order = front(channel,bay);
+    if (channel === 'drive' && !open()) { notify('车窗将在开店 ' + shift.windowAt + ' 秒后开放。'); return; }
+    if (!order) { notify('这里暂时没有客人。'); return; }
+    if (!hasMeal(player, order.meal)) { notify('下一单要' + order.meal.name + '，先到取餐架备齐。', 'alert'); return; }
+    if (!serve(player, channel, bay)) {
+      if (channel === 'dine' && !canDine()) notify('堂食没有空桌，等顾客吃完或先去清桌。', 'alert');
+      else notify(channel === 'dine' || shift.site === 'branch' ? '等客人走到柜台前。' : '等汽车开到窗口旁。');
+    }
+  } else if (clean(target.table)) {
+    shift.lastSupport.dine = shift.time;
+  } else {
+    notify(shift.seats[target.table] ? '客人还在用餐。' : '这张桌子已经是干净的。');
+  }
+}
+
+function servingOrder(worker, channel) {
+  const queue = shift[channel];
+  const claimed = guest => shift.staff.some(other => other !== worker && other.orderId === guest.id);
+  const reserved = queue.find(g => g.id === worker.orderId);
+  if (reserved && front(channel, reserved.bay) === reserved) return reserved;
+  return queue.find(g => front(channel, g.bay) === g && !claimed(g));
+}
+
+function activeJob(worker, rank) {
+  const home = worker.role;
+  if (worker.fixedRole || rank < 3) return home;
+  if (home === 'grill' && (grillSpace() > 0 || (shift.purchased.fryer && frySpace() > 0))) return home;
+  if (home === 'clean' && shift.seats.includes('dirty')) return home;
+  if (home === 'counter' && canDine() && servingOrder(worker, 'dine')) return home;
+  if (home === 'window' && servingOrder(worker, 'drive')) return home;
+  if (!canDine() && shift.dine.length && shift.seats.includes('dirty')) return 'clean';
+  const needsCook = shift.ready === 0 && grillSpace() > 0 ||
+    shift.purchased.fryer && !shift.friesReady && frySpace() > 0;
+  if (needsCook && !shift.staff.some(w => w.role === 'grill')) return 'grill';
+  const jobs = shift.drive.length > shift.dine.length ? ['drive','dine'] : ['dine','drive'];
+  for (const channel of jobs) {
+    if (channel === 'dine' && !canDine()) continue;
+    const role = channel === 'dine' ? 'counter' : 'window';
+    const threshold = rank === 4 || !shift.staff.some(w => w.role === role) ? 1 : 2;
+    if (shift[channel].length >= threshold && servingOrder(worker, channel)) return role;
+  }
+  if (!shift.purchased.bus && shift.seats.includes('dirty')) return 'clean';
+  return home;
+}
+
+function employeeStep(staff, dt) {
+  const rank = grade(staff);
+  const role = activeJob(staff, rank);
+  const channel = role === 'counter' ? 'dine' : 'drive';
+  const workingService = role === 'counter' || role === 'window';
+  const order = workingService && (channel === 'drive' || canDine()) ? servingOrder(staff, channel) : null;
+  staff.orderId = order?.id ?? null;
+  let dest = null;
+  let action;
+  let status = '等待订单';
+  let credit = 0;
+  const returnBurger = staff.carry > 0 && grillSpace() > 0;
+  const returnFries = staff.fries > 0 && frySpace() > 0;
+  if (!workingService && (returnBurger || returnFries)) {
+    dest = station.rack;
+    status = '归还手上餐品';
+    action = () => {
+      if (returnBurger) { staff.carry--; shift.ready++; }
+      if (returnFries) { staff.fries--; shift.friesReady++; }
+      return true;
+    };
+  } else if (role === 'grill') {
+    const canGrill = shift.grills.some(batch => !batch) && grillSpace() > 0;
+    const canFry = shift.purchased.fryer && !shift.frying && frySpace() > 0;
+    const ahead = rank >= 2 ? 3 : 1;
+    const pendingFries = [shift.drive,shift.dine].some(q => q.slice(0,ahead).some(g => g.meal.fries));
+    const friesNeeded = shift.friesReady < (rank >= 2 ? 2 : 1) && pendingFries;
+    if (canFry && (!canGrill || friesNeeded && (shift.ready || shift.grills.some(Boolean)))) {
+      dest = station.fryer;
+      status = '去炸锅补薯条';
+      action = startFrying;
+    } else {
+      dest = station.grill;
+      status = shift.grills.every(Boolean) ? '正在烤制汉堡' : grillSpace() ? '去烤台补货' : '等取餐架腾空';
+      action = startGrills;
+    }
+    credit = 1;
+  } else if (role === 'clean') {
+    const index = shift.seats.indexOf('dirty');
+    dest = index < 0 ? null : station[tables[index]];
+    status = dest ? '去清理脏桌' : '等客人用完餐';
+    action = () => clean(index);
+    credit = 2;
+  } else if (order) {
+    const post = postFor(channel, order.bay);
+    const label = shift.site === 'branch' ? '外带' : channel === 'drive' ? '车窗' : '堂食';
+    const tag = label + (hasSecond(channel) ? (order.bay ? ' B' : ' A') : '');
+    if (hasMeal(staff, order.meal)) {
+      dest = post;
+      status = tag + ' · 交付' + order.meal.name;
+      action = () => serve(staff, channel, order.bay);
+      credit = 1;
+    } else {
+      dest = station.rack;
+      status = tag + ' · 备餐中';
+      action = () => {
+        const packed = packMeal(staff, order.meal);
+        if (packed && rank >= 1) {
+          const sameLine = shift[channel].filter(g => g.bay === order.bay);
+          let burgers = order.meal.burgers;
+          let fries = order.meal.fries;
+          for (const next of sameLine.slice(1, rank === 1 ? 2 : 3)) {
+            burgers += next.meal.burgers;
+            fries += next.meal.fries;
+            if (!packMeal(staff, {burgers, fries})) break;
+          }
+        }
+        return packed;
+      };
+    }
+  } else if (role === 'counter' && !canDine()) {
+    status = '等待空桌';
+  }
+  staff.status = (role !== staff.role ? '补位 · ' : '') + status;
+  if (dest !== staff.goal) {
+    if (dest) walkTo(staff, dest);
+    else { staff.path = []; staff.goal = null; }
+  }
+  advance(staff, 139 + rank * 15, dt);
+  if (dest && staff.readyAt <= shift.time && distance(staff,dest) < 5 && action()) {
+    staff.readyAt = shift.time + .36 - rank * .035;
+    if (credit) giveExperience(staff, credit);
+  }
+}
+
+function updatePaths() {
+  rebuildGrid();
+  for (const actor of [shift.player, ...shift.staff]) {
+    if (!walkable(actor.x, actor.y)) {
+      const point = nearestNode(actor, false);
+      actor.x = point.x;
+      actor.y = point.y;
+    }
+    if (!actor.goal) continue;
+    if (walkable(actor.goal.x, actor.goal.y)) walkTo(actor, actor.goal, actor.actAt);
+    else { actor.path = []; actor.goal = null; actor.actAt = null; }
+  }
+}
+
+function lockedReason(item) {
+  const required = {hall12:'dining-room', hall16:'hall12', counterB:'dining-room', driveB:'lane', line:'heat', staff4:'staff3', staff5:'staff4'};
+  if (required[item] && !shift.purchased[required[item]]) return '先完成' + upgradeNames[required[item]];
+  if (item === 'line' && !shift.purchased.grill) return '需要第二台烤炉';
+  if (item === 'staff4' && !shift.purchased.counterB && !shift.purchased.driveB) return '先建第二柜台或双车道';
+  if (item === 'staff5' && !(shift.purchased.counterB && shift.purchased.driveB)) return '需要第二柜台和双车道';
+  if (item === 'lane' && shift.night < 3) return '第 3 班开放';
+  if (shift.night < 2 && (item === 'table' || item === 'staff3' || item === 'fryer')) return '第 2 班开放';
+  if (item === 'combo' && shift.night < 3) return '第 3 班开放';
+  if (item === 'combo' && !shift.purchased.fryer) return '需要先添置炸锅';
+  if (item === 'seats' && shift.night < 3) return '第 3 班开放';
+  if (item === 'seats' && !shift.purchased.table) return '先加第四张圆桌';
+  if (item === 'seat6' && !shift.purchased.seats) return '先扩充第五桌';
+  if (item === 'dining-room' && !shift.purchased.seat6) return '先增设第六桌';
+  if (item === 'staff2' && !shift.purchased.staff) return '先雇一位店员';
+  if (item === 'staff3' && !shift.purchased.staff2) return '先雇两位店员';
+  return '';
+}
+
+function canBuy(item) {
+  const localUpgrades = shift.site === 'branch' ? branchUpgrades : mainUpgrades;
+  return shift.mode === 'running' && localUpgrades.includes(item)
+    && !shift.purchased[item] && shift.money >= price[item] && !lockedReason(item);
+}
+
+function buy(item) {
+  if (!canBuy(item)) return;
+  shift.money -= price[item];
+  shift.investment += price[item];
+  shift.purchased[item] = true;
+  shift.upgradeList.push({ item, name: upgradeNames[item] || item, cost: price[item], t: logNumber(shift.time) });
+  if (staffUpgrades.includes(item)) {
+    const index = staffUpgrades.indexOf(item);
+    const missing = startingRoles.find(job => !shift.staff.some(worker => worker.role === job));
+    const duplicate = shift.purchased.counterB && shift.staff.filter(w => w.role === 'counter').length < 2 ? 'counter' : 'window';
+    const role = missing || duplicate;
+    shift.staff.push({ ...createStaff(index, role), slot: index, label: (index + 1) + ' 号店员' });
+    notify((index + 1) + ' 号店员到岗，可以分派岗位。');
+  } else if (item === branchHire) {
+    addBranchCook(shift);
+    notify('常驻备餐员工已到岗，之后每班继续负责烤台和炸锅。');
+  } else {
+    const upgradeMessage = {
+      grill: '第二台烤炉装好了，可以同时烤两份。', heat: '烤炉已提速，从下一炉开始生效。',
+      shelf: '取餐架现在可以放 7 份汉堡。', tray: '换了大号托盘，一次能拿 5 份。',
+      table: '新圆桌开放，可以同时接待 4 桌。', menu: '菜单牌亮了，汽车多等 14 秒，每单多收 $3。',
+      bus: '自助回收台启用，顾客离桌 6 秒后自动腾桌。',
+      fryer: '薯条开始接单。点新炸锅备餐，烤台店员也会照看。', combo: '套餐上线。每单需要一份汉堡和一份薯条。',
+      seats: '第五桌开放，可以接待更多堂食顾客。',
+      seat6: '第六桌已开放。', 'dining-room': '新堂食区已开放，总共可接待八桌。',
+      lane: '车道改造完成，车辆靠窗提速。',
+    };
+    if (item === 'grill') shift.grills.push(null);
+    if (item === 'shelf') shift.capacity = 7;
+    if (Object.hasOwn(diningUpgrades, item)) {
+      while (shift.seats.length < diningUpgrades[item]) shift.seats.push(null);
+      updatePaths();
+    }
+    if (['fryer','counterB','driveB'].includes(item)) updatePaths();
+    if (item === 'hall12' || item === 'hall16') sizeCanvas();
+    if (['hall12','hall16','counterB','driveB'].includes(item)) {
+      const channel = item === 'driveB' ? 'drive' : 'dine';
+      shift.demand[channel].rate = Math.min(rateLimit(channel), shift.demand[channel].rate * 1.25);
+    }
+    if (item === 'menu') for (const guest of shift.drive) guest.patience += 14;
+    notify(upgradeMessage[item] || upgradeNames[item] + ' 已启用。' + (item === 'driveB' || item === 'counterB' ? '可以增聘店员并行交餐。' : ''));
+  }
+  sound.play('upgrade', false);
+  record('upgrade', { item, name: upgradeNames[item] || item, cost: price[item], cash: shift.money });
+  promoteTraffic();
+  renderUI();
+}
+
+function mealAvailableFor(channel, meal) {
+  if (shift.ready >= meal.burgers && shift.friesReady >= meal.fries) return true;
+  if (shift.hasPlayer && hasMeal(shift.player, meal)) return true;
+  const role = channel === 'dine' ? 'counter' : 'window';
+  return shift.staff.some(worker => worker.role === role && hasMeal(worker, meal));
+}
+
+function diagnoseLoss(channel, blocker) {
+  if (channel === 'dine') {
+    if (!canDine()) return shift.seats.includes('dirty') ? 'dirty_table' : 'no_free_table';
+    return mealAvailableFor('dine', blocker.meal) ? 'waiting_service' : 'waiting_food';
+  }
+  if (!mealAvailableFor('drive', blocker.meal)) return 'waiting_food';
+  if (blocker.x !== undefined && !customerAtWindow(blocker, 'drive')) return 'lane_approach';
+  return 'waiting_service';
+}
+
+function arrive(channel) {
+  const isDrive = channel === 'drive';
+  const queue = shift[channel];
+  shift.observation.metrics[channel].arrived++;
+  shift.totals[channel].arrived++;
+  const id = shift.serial++;
+  const meal = orderMeal(id);
+  const second = hasSecond(channel);
+  const inB = second ? queue.filter(g => g.bay === 1).length : 0;
+  const inA = queue.length - inB;
+  const bay = second && (inB < inA || (inB === inA && shift.schedules[channel] % 2)) ? 1 : 0;
+  const group = !isDrive && !!shift.purchased.hall12 && shift.schedules.dine % (shift.purchased.hall16 ? 2 : 3) === 1;
+  if (queue.length >= (second ? 10 : 5)) {
+    loseOrder(channel, 'queue_full', { id, meal, at: shift.time }, queue[0]);
+    return;
+  }
+  const patience = (isDrive ? (shift.purchased.menu ? 49 : 35) : 43) + (id % 3) * 3;
+  queue.push({ at: shift.time, patience, id, meal, bay, group, warned: false,
+    color: (isDrive && shift.site === 'main' ? cars : outfits)[id % outfits.length],
+    x: shift.site === 'branch' ? 890 : isDrive ? (bay ? 829 : 740) : 51,
+    y: shift.site === 'branch' ? 170 : isDrive ? 571 : 488 });
+  record('arrived', { channel, order: id, meal: meal.name, bay, group, queue: queue.length });
+}
+
+function loseOrder(channel, reason, guest, blocker = guest) {
+  const cause = diagnoseLoss(channel, blocker || guest);
+  const causeLabel = lossCauseLabels[shift.site]?.[channel]?.[cause] ?? cause;
+  shift.missed++;
+  shift.lastLostAt = shift.time;
+  shift.observation.metrics[channel].lost++;
+  shift.totals[channel].lost++;
+  shift.lossByReason[reason] = (shift.lossByReason[reason] || 0) + 1;
+  if (shift.lossCauses[channel] && Object.hasOwn(shift.lossCauses[channel], cause)) {
+    shift.lossCauses[channel][cause]++;
+  }
+  record('lost', {
+    channel, reason, cause, causeLabel, order: guest.id, meal: guest.meal.name,
+    wait: logNumber(shift.time - guest.at),
+    freeTables: shift.seats.filter(seat => seat === null).length,
+    dirtyTables: shift.seats.filter(seat => seat === 'dirty').length,
+    rackBurgers: shift.ready, rackFries: shift.friesReady,
+  });
+  sound.play('lost', shift.site !== viewedShop);
+}
+
+function promoteTraffic() {
+  refreshCapacity();
+  const tier = availableTraffic(shift.staff, shift.purchased, shift.site);
+  if (tier <= shift.trafficTier) return;
+  shift.trafficTier = tier;
+  record('automation', { tier });
+  notify('分工已升级，系统会按实际出餐速度逐步调整客流。');
+}
+
+function bringInCustomers() {
+  for (const { channel, clock } of arrivals) {
+    if (shift.time < shift[clock]) continue;
+    arrive(channel);
+    const sequence = ++shift.schedules[channel];
+    const variation = .94 + ((sequence * 5 + (channel === 'drive' ? 3 : 0)) % 9) * .015;
+    shift[clock] += 60 * variation / shift.demand[channel].rate;
+  }
+}
+
+function fitDemand(dt) {
+  const observation = shift.observation;
+  for (const { channel } of arrivals) {
+    if (channel === 'drive' && !open()) continue;
+    if (shift.site === 'branch' && channel === 'dine') continue;
+    const metrics = observation.metrics[channel];
+    const profile = shift.demand[channel].profile;
+    metrics.queueSeconds += shift[channel].length * dt;
+    if (playerSupports(channel)) {
+      profile.withPlayer.seconds += dt;
+      metrics.playerSeconds += dt;
+    } else if (profile.canRunAlone) {
+      profile.staffOnly.seconds += dt;
+    }
+  }
+  if (shift.time < observation.next) return;
+  observation.recent.push({ start: observation.start, metrics: observation.metrics });
+  if (observation.recent.length > observationsToKeep) observation.recent.shift();
+  observation.start = shift.time;
+  observation.next += observationStep;
+  observation.metrics = emptyMetrics();
+  for (const lane of arrivals) {
+    if (shift.site === 'branch' && lane.channel === 'dine') continue;
+    fitLane(lane, observation.recent);
+  }
+}
+
+function rateLimit(channel, purchased = shift.purchased) {
+  if (channel === 'drive') return purchased.driveB ? 36 : 23;
+  return (purchased.counterB ? 30 : 22) + (purchased.hall12 ? 4 : 0) + (purchased.hall16 ? 5 : 0);
+}
+
+function fitLane({ channel, clock, initial, min }, recent) {
+  const max = rateLimit(channel);
+  const span = shift.time - Math.max(recent[0].start, channel === 'drive' ? shift.windowAt : 0);
+  if (span + .001 < 24) return;
+  const samples = recent.map(sample => sample.metrics[channel]);
+  const total = field => samples.reduce((sum, sample) => sum + sample[field], 0);
+  const arrived = total('arrived');
+  const sold = total('sold');
+  const lost = total('lost');
+  if (arrived < 2) return;
+  const backlog = total('queueSeconds') / span;
+  const latest = samples[samples.length - 1];
+  const latestSpan = Math.max(1, shift.time - recent[recent.length - 1].start);
+  const currentBacklog = latest.queueSeconds / latestSpan;
+  const waiting = sold ? total('wait') / sold : null;
+  const head = shift[channel][0];
+  const oldest = head ? shift.time - head.at : 0;
+  const flow = shift.demand[channel];
+  const previous = flow.rate;
+  const output = sold * 60 / span;
+  flow.capacity = .62 * flow.capacity + .38 * output;
+  const { withPlayer, staffOnly } = capacityRates(flow.profile);
+  const playerRecentlyHere = latest.playerSeconds >= latestSpan * .25;
+  const floorInitial = shift.site === 'branch' ? 8 : initial;
+  const coverageGap = withPlayer !== null && withPlayer > (staffOnly ?? 0) + 1 && !playerRecentlyHere
+    && previous > Math.max(floorInitial, (staffOnly ?? 0) * 1.12) * 1.15;
+  const overload = lost >= 2 && latest.lost > 0 ? '近期流失较多' : backlog >= (hasSecond(channel) ? 3 : 1.85) && currentBacklog >= (hasSecond(channel) ? 2.5 : 1.45) ? '队列持续积压'
+    : oldest > 23 ? '队首等待过久' : waiting !== null && waiting > 16 && backlog > .95 && currentBacklog >= 1 ? '完单偏慢且有积单' : null;
+  const spare = sold >= 2 && sold >= arrived * .72 && lost === 0 && backlog < (hasSecond(channel) ? 1.45 : .85) && waiting !== null && waiting < 11;
+  if (coverageGap) {
+    flow.rate = clamp(previous * .85, min, max);
+    flow.trend = 'down';
+  } else if (overload) {
+    const supported = Math.max(min, flow.capacity * 1.1 + .25);
+    flow.rate = clamp(Math.min(previous * .94, Math.max(previous * .85, supported)), min, max);
+    flow.trend = 'down';
+  } else if (spare) {
+    const supported = Math.max(flow.capacity, (playerRecentlyHere ? withPlayer : staffOnly) ?? 0) * 1.12 + .65;
+    flow.rate = clamp(Math.max(previous * 1.105, Math.min(previous * 1.15, supported)), min, max);
+    flow.trend = 'up';
+  } else {
+    flow.trend = 'steady';
+  }
+  const changed = Math.abs(flow.rate - previous) > .01;
+  if (!changed) flow.trend = 'steady';
+  if (changed && shift[clock] > shift.time) {
+    shift[clock] = shift.time + (shift[clock] - shift.time) * previous / flow.rate;
+  }
+  record('demand', { channel, trend: flow.trend, from: logNumber(previous), to: logNumber(flow.rate),
+    fittedCapacity: logNumber(flow.capacity), arrived, sold, lost, averageWait: waiting === null ? null : logNumber(waiting),
+    averageQueue: logNumber(backlog), recentQueue: logNumber(currentBacklog), oldestWait: logNumber(oldest), observedSeconds: logNumber(span),
+    playerCapacity: withPlayer === null ? null : logNumber(withPlayer), staffCapacity: staffOnly === null ? null : logNumber(staffOnly),
+    reason: coverageGap ? '玩家离岗，按接班产能调整' : overload ?? (spare ? '完单快且没有流失' : '暂继续观察') });
+}
+
+function approachGuest(guest, x, y, speed, dt) {
+  const d = Math.hypot(x - guest.x, y - guest.y);
+  if (d < .1) return;
+  const n = Math.min(1, speed * dt / d);
+  guest.x += (x - guest.x) * n;
+  guest.y += (y - guest.y) * n;
+}
+
+function queueSpot(channel, index, bay = 0) {
+  if (bay && channel === 'drive') return {x:829, y:255 + index * 64};
+  if (bay) return {x:402 - index * 32, y:294};
+  if (shift.site === 'branch') return { x: 680 + index * 40, y: 170 };
+  return channel === 'drive' ? { x: 740, y: 163 + index * 70 }
+    : { x: 132 + (index % 2) * 8, y: 338 + index * 32 };
+}
+
+function traffic(channel, dt) {
+  const isDrive = channel === 'drive';
+  const queue = shift[channel];
+  for (let i = queue.length - 1; i >= 0; i--) {
+    const guest = queue[i];
+    const remaining = 1 - (shift.time - guest.at) / guest.patience;
+    if (remaining <= 0) {
+      const blocker = front(channel, guest.bay);
+      queue.splice(i, 1);
+      loseOrder(channel, 'walkout', guest, blocker);
+      shift.departures.push({ ...guest, mode: channel, born: shift.time });
+      continue;
+    }
+    if (!guest.warned && remaining < .27) {
+      guest.warned = true;
+      sound.play('warn', shift.site !== viewedShop);
+    }
+  }
+  const positions = [0,0];
+  queue.forEach(guest => {
+    const { x, y } = queueSpot(channel, positions[guest.bay]++, guest.bay);
+    const speed = shift.site === 'branch' ? 125 : isDrive ? (shift.purchased.lane ? 223 : 172) : 100;
+    approachGuest(guest, x, y, speed, dt);
+  });
+}
+
+function update(dt) {
+  const before = shift.time;
+  shift.time = Math.min(shiftLength, shift.time + dt);
+  chargeOverhead(shift.time - before);
+  if (before < shift.windowAt && open()) {
+    spark(station.window.x, station.window.y - 22, '车窗开放', 'gold');
+    notify('汽车窗口开放了，车窗和堂食共用取餐架。');
+    if (shift.site === viewedShop) sound.play('open', false);
+  }
+  if (before < lastOrderTime && shift.time >= lastOrderTime) {
+    notify('已停止接新单，先完成排队订单。');
+    record('last_orders');
+  }
+  for (let i = 0; i < shift.grills.length; i++) {
+    if (shift.grills[i]?.finish <= shift.time) {
+      const quantity = shift.grills[i].quantity;
+      shift.grills[i] = null;
+      shift.ready += quantity;
+      spark(station.rack.x, station.rack.y - 25, '+' + quantity + ' 份');
+      if (shift.site === viewedShop) sound.play('ready', false);
+    }
+  }
+  if (shift.frying?.finish <= shift.time) {
+    const count = shift.frying.quantity;
+    shift.frying = null;
+    shift.friesReady += count;
+    spark(station.rack.x + 20, station.rack.y - 25, '薯条 +' + count);
+    if (shift.site === viewedShop) sound.play('ready', false);
+  }
+  if (shift.time < lastOrderTime) bringInCustomers();
+  for (let i = 0; i < shift.seats.length; i++) {
+    if (shift.seats[i]?.done <= shift.time) {
+      shift.seats[i] = 'dirty';
+      shift.dirtySince[i] = shift.time;
+    }
+    if (shift.purchased.bus && shift.seats[i] === 'dirty' && shift.time - shift.dirtySince[i] >= 6) clean(i);
+  }
+  if (shift.hasPlayer) playerStep(dt);
+  for (const worker of shift.staff) employeeStep(worker, dt);
+  traffic('dine', dt);
+  traffic('drive', dt);
+  if (shift.time < lastOrderTime) fitDemand(dt);
+  takeLogSample();
+  shift.sparks = shift.sparks.filter(effect => shift.time - effect.at < 1.05);
+  for (const guest of shift.departures) {
+    if (guest.mode === 'drive') guest.y -= (shift.site === 'branch' ? 128 : 241) * dt;
+    if (guest.mode === 'dine') approachGuest(guest, 44, 508, 122, dt);
+    if (guest.mode === 'seat') approachGuest(guest, guest.tx, guest.ty, 124, dt);
+  }
+  shift.departures = shift.departures.filter(guest => shift.time - guest.born < 2.8 && guest.y > -62);
+  if (shift.time >= shiftLength) {
+    for (const { channel } of arrivals) {
+      shift.closingUnserved += shift[channel].length;
+      for (const guest of shift[channel]) record('unserved_at_close', { channel, order: guest.id, meal: guest.meal.name, wait: logNumber(shift.time - guest.at) });
+    }
+    shift.dine.length = 0;
+    shift.drive.length = 0;
+    shift.mode = 'done';
+    record('close', { sold: shift.sold, missed: shift.missed, closingUnserved: shift.closingUnserved, retention: retention(),
+      lossCauses: { dine: { ...shift.lossCauses.dine }, drive: { ...shift.lossCauses.drive } } });
+  }
+}
+
+function shopAlert(shop) {
+  if (!shop || shop.mode !== 'running') return { level: 'none', text: '' };
+  const queues = shop.site === 'branch' ? [shop.drive] : [shop.dine, shop.drive];
+  const allGuests = queues.flat();
+  const minPatience = allGuests.reduce((min, guest) => Math.min(min, 1 - (shop.time - guest.at) / guest.patience), 1);
+  const maxQueue = Math.max(0, ...queues.map(q => q.length));
+  if (shop.site === 'branch' && !shop.hasPlayer && !shop.staff.some(w => w.role === 'grill')) {
+    return { level: 'critical', text: '无人备餐' };
+  }
+  if (shop.time - shop.lastLostAt <= 7) {
+    return { level: 'critical', text: '刚流失订单' };
+  }
+  if (minPatience < .27) {
+    return { level: 'critical', text: '有顾客即将离开' };
+  }
+  if (maxQueue >= 4) {
+    return { level: 'critical', text: '排队接近上限' };
+  }
+  if (shop.site === 'main' && shop.dine.length && !canDine(shop) && shop.seats.includes('dirty') && !shop.purchased.bus && !shop.staff.some(w => w.role === 'clean')) {
+    return { level: 'warn', text: '脏桌待清理' };
+  }
+  if (maxQueue >= 3 || minPatience < .45) {
+    return { level: 'warn', text: '客流繁忙' };
+  }
+  return { level: 'none', text: '' };
+}
+
+function renderLocationsBar() {
+  $('locations').hidden = !branchShop;
+  if (!branchShop) return;
+  const pairs = [
+    { id: 'main', shop: mainShop, badge: '堂' + mainShop.dine.length + '·车' + mainShop.drive.length },
+    { id: 'branch', shop: branchShop, badge: '排 ' + branchShop.drive.length },
+  ];
+  let otherAlert = '';
+  for (const { id, shop, badge } of pairs) {
+    const alert = shopAlert(shop);
+    const btn = $('view-' + id);
+    btn.dataset.alert = alert.level;
+    $('dot-' + id).hidden = alert.level === 'none';
+    setText('badge-' + id, badge);
+    if (id !== viewedShop && alert.level !== 'none') {
+      otherAlert = shopNames[id] + '：' + alert.text + '（Tab 切换）';
+    }
+  }
+  const alertEl = $('location-alert');
+  alertEl.hidden = !otherAlert;
+  if (otherAlert) setText('location-alert', '⚠ ' + otherAlert);
+  setText('location-total', '你在' + shopNames[trialPlan.player] + ' · 老店 $' + mainShop.revenue + ' · 车站 $' + branchShop.revenue);
+}
+
+function message() {
+  const line = shift.dine.length + shift.drive.length;
+  if (shift.dine.length && !canDine()) {
+    return shift.seats.includes('dirty')
+      ? ['堂食卡在脏桌，先去清桌。', 'alert'] : ['堂食坐满了，可以先给汽车出餐。', 'alert'];
+  }
+  const waiting = [shift.dine[0], shift.drive[0]].filter(Boolean);
+  if (waiting.some(guest => hasMeal(shift.player, guest.meal))) return ['手上有客人需要的餐品，可以去交餐。', ''];
+  if (waiting.some(guest => guest.meal.fries) && !shift.friesReady && !shift.player.fries) {
+    return [shift.frying ? '下一单需要薯条，炸锅正在工作。' : '下一单缺薯条，去炸锅备餐。', 'alert'];
+  }
+  if (waiting.some(guest => shift.ready >= guest.meal.burgers && shift.friesReady >= guest.meal.fries)) return ['取餐架有成品，拿齐后就能交餐。', ''];
+  if (line && !shift.grills.some(Boolean)) return ['有客人在等，烤炉是空的。', 'alert'];
+  if (line) return ['有客人在等，汉堡正在烤。', ''];
+  if (!open()) return ['汽车窗口还有 ' + Math.ceil(shift.windowAt - shift.time) + ' 秒开放。', ''];
+  return ['队列暂时清空，可以备餐或清桌。', ''];
+}
+
+function buildIdea() {
+  const { purchased, staff, sold, dine, drive } = shift;
+  if (staff.length === 0 && sold < 3) return '建设建议 · 先亲手出餐，攒钱雇第一位店员。';
+  if (!purchased.staff) return '建设建议 · 雇人看烤台，你专心取餐和交餐。';
+  if (dine.length && !canDine()) {
+    if (!purchased.bus && shift.seats.includes('dirty')) return '建设建议 · 脏桌挡住客人时，可以装自助回收台。';
+    if (!purchased.table && !lockedReason('table')) return '建设建议 · 堂食满座时，加一张桌比多烤几份管用。';
+    if (!purchased.seats && !lockedReason('seats')) return '建设建议 · 堂食持续满座，可以扩充第五桌。';
+    const tablesOccupied = shift.seats.every(seat => seat && seat !== 'dirty');
+    if (tablesOccupied && !purchased.seat6 && !lockedReason('seat6')) return '建设建议 · 堂食仍坐满了，可以增设第六桌。';
+    if (tablesOccupied && !purchased['dining-room'] && !lockedReason('dining-room')) return '建设建议 · 已有六桌，扩建堂食区可增至八桌。';
+    if (purchased.fryer && shift.menuPlan !== 'quick') return '经营建议 · 主推薯条，缩短用餐时间，让桌位转得更快。';
+  }
+  if (!purchased.grill && shift.ready <= 1) return '建设建议 · 取餐架常空就加烤炉，让店员一次烤两份。';
+  if (drive.length >= 2 && !purchased.menu) return '建设建议 · 车排长队时，加菜单牌能多留客人一会儿。';
+  if (staff.length === 1) return '建设建议 · 雇第二位负责交餐，把烤台和柜台分开。';
+  if (!purchased.heat) return '建设建议 · 烤炉提速，让堂食和车窗都有汉堡可取。';
+  if (!purchased.bus) return '建设建议 · 装自助回收台，堂食桌位就能自动周转。';
+  if (staff.length === 2 && !lockedReason('staff3')) return '建设建议 · 第三位店员可以负责车窗，两个窗口各有人交餐。';
+  if (!purchased.shelf) return '建设建议 · 扩大取餐架，多备几份应付晚高峰。';
+  if (staff.length === 2) return '建设建议 · 留一笔现金到第 2 班，届时可以扩桌或增聘车窗店员。';
+  const jobs = new Set(staff.map(worker => worker.role));
+  if (purchased['dining-room'] && !purchased.hall12) return '扩建 · 南侧花园能吸引聚餐客人，每单多收 $12。';
+  if (purchased.hall12 && !purchased.counterB) return '扩建 · 增设第二柜台后，可再雇一人负责分流。';
+  if (purchased.counterB && !purchased.staff4) return '人手 · 增聘第四名店员，两个柜台可以同时交餐。';
+  if (purchased.lane && !purchased.driveB) return '扩建 · 开通 B 车道，分摊车窗客流。';
+  if (purchased.driveB && purchased.counterB && !purchased.staff5) return '人手 · 增聘第五人，两条车道可以各自交餐。';
+  if (purchased.staff4 && !purchased.line) return '扩建 · 中央烤台一炉最多烤四份，满足双线需求。';
+  if (purchased.hall12 && !purchased.hall16) return '扩建 · 沿街露台可将堂食区增至 16 桌。';
+  if (jobs.size !== 3 || !startingRoles.every(job => jobs.has(job))) return '建设建议 · 分派一人烤台、一人堂食、一人车窗。';
+  if (drive.length >= 3) return '经营建议 · 车窗积单，先补车窗出餐或改派员工。';
+  if (!purchased.fryer && !lockedReason('fryer')) return '建设建议 · 出餐稳定后可以添置炸锅，试卖薯条。';
+  if (!purchased.combo && !lockedReason('combo')) return '建设建议 · 薯条供应稳定后，可以开售套餐。';
+  return '日常出餐已交给店员。高峰时可以帮最忙的柜台出餐。';
+}
+
+function stationHint(target) {
+  if (target === station.grill) return '烤台 · E 开烤';
+  if (target === station.fryer) return '炸锅 · E 开炸';
+  if (target === station.rack) return '取餐架 · E 取餐';
+  if (target === station.counter || target === station.counterB) return target.name + ' · E 交餐';
+  if (target === station.window || target === station.windowB) {
+    const windowName = stationName(target);
+    if (!open()) return '汽车窗口 · 暂未开放';
+    const order = front('drive', target === station.windowB ? 1 : 0);
+    if (!order) return windowName + ' · 等待顾客';
+    if (!hasMeal(shift.player, order.meal)) return windowName + ' · 需要' + order.meal.name;
+    return windowName + (customerAtWindow(order, 'drive') ? ' · E 交餐' : ' · 顾客正在靠近');
+  }
+  return target.name + ' · E 清桌';
+}
+
+function stationName(target) {
+  return shift.site === 'branch' && target === station.window ? '外带柜台' : target?.name ?? null;
+}
+
+function setText(id, text) {
+  const element = $(id);
+  if (element.textContent !== text) element.textContent = text;
+}
+
+function retention(shop = shift) {
+  const completed = shop.sold + shop.missed + shop.closingUnserved;
+  return completed ? Math.round(1000 * shop.sold / completed) / 10 : null;
+}
+
+function renderDrivePreview() {
+  const orders = shift.drive.slice(0, 3);
+  $('drive-preview').hidden = !open() || shift.mode === 'done';
+  let burgers = shift.player.carry;
+  let fries = shift.player.fries;
+  let hasGap = false;
+  for (let i = 0; i < 3; i++) {
+    const row = $('drive-preview-' + i);
+    const customer = orders[i];
+    row.hidden = !customer;
+    if (!customer) continue;
+    burgers -= customer.meal.burgers;
+    fries -= customer.meal.fries;
+    const needsFood = burgers < 0 || fries < 0;
+    const firstReady = customerAtWindow(customer, 'drive');
+    const status = !shift.hasPlayer ? (firstReady ? '已到柜台' : '排队中')
+      : needsFood ? (hasGap ? '前面有缺餐' : '需补餐') : i > 0 ? '餐已备' : firstReady ? '可交餐' : shift.site === 'branch' ? '正在走近' : '正在靠窗';
+    row.dataset.state = needsFood ? 'short' : firstReady || i > 0 ? 'ready' : 'waiting';
+    setText('drive-preview-' + i, (shift.purchased.driveB ? (customer.bay ? 'B · ' : 'A · ') : '') + customer.meal.name + ' · ' + status);
+    hasGap ||= needsFood;
+  }
+  const missing = [burgers < 0 ? -burgers + ' 份汉堡' : '', fries < 0 ? -fries + ' 份薯条' : ''].filter(Boolean);
+  setText('drive-pickup', !orders.length ? (shift.site === 'branch' ? '暂时没有外带顾客。' : '暂时没有排队车辆。')
+    : !shift.hasPlayer ? '由这家店的员工备餐和交餐。'
+    : missing.length ? '备齐这几单还需 ' + missing.join('、') + '。' : '手上的餐品够交这几单。');
+}
+
+function renderTraffic() {
+  const tier = shift.trafficTier;
+  setText('traffic-tier', tier === 2 ? '已解锁自动化' : tier === 1 ? '人手协作' : '手动营业');
+  $('traffic-tier').dataset.tier = String(tier);
+  setText('missed', '流失 ' + shift.missed + ' 单' + (shift.mode === 'done' ? ' · 收班未交 ' + shift.closingUnserved : ''));
+  const rate = retention();
+  $('retention').hidden = tier !== 2;
+  $('retention').dataset.met = String(rate !== null && rate >= retentionGoal);
+  setText('retention', rate === null ? '高峰目标 · 留客率 ' + retentionGoal + '%'
+    : '留客率 ' + rate.toFixed(1) + '% · 目标 ' + retentionGoal + '%');
+  const trends = { observe: '观察中', steady: '持平', up: '上调', down: '放缓' };
+  const estimate = ({ channel, label }) => {
+    if (shift.site === 'branch' && channel === 'dine') return '';
+    if (channel === 'drive' && !open()) return '';
+    const lane = shift.demand[channel];
+    return (shift.site === 'branch' ? '外带' : label) + ' ' + lane.rate.toFixed(1) + ' 单/分（' + trends[lane.trend] + '）';
+  };
+  setText('demand-note', arrivals.map(estimate).filter(Boolean).join(' · '));
+  $('capacity-note').hidden = shift.mode === 'ready';
+  const perMinute = (rate, unassigned) => rate === null ? '观察中' : unassigned ? '缺人手' : rate.toFixed(1) + ' 单/分';
+  setText('capacity-note', arrivals.filter(({ channel }) => channel === 'dine' ? shift.site === 'main' : open()).map(({ channel, label }) => {
+    const { profile } = shift.demand[channel];
+    const { withPlayer, staffOnly } = capacityRates(profile);
+    return (shift.site === 'branch' ? '外带' : label) + '｜你在岗 ' + perMinute(withPlayer, false) + ' · 店员独立 ' + perMinute(staffOnly, !profile.canRunAlone);
+  }).join('\n'));
+}
+
+function hasSavedProgress() {
+  return opening.night > 1 || opening.owned.length > 0 || !!opening.branch || opening.money !== 24 || shift.mode !== 'ready';
+}
+
+function renderAudioAndReset() {
+  const muted = sound.isMuted();
+  const muteBtn = $('mute-toggle');
+  muteBtn.setAttribute('aria-pressed', String(muted));
+  muteBtn.classList.toggle('toggle-muted', muted);
+  setText('mute-toggle', muted ? '音效：关' : '音效：开');
+
+  const resetBtn = $('reset-save');
+  const armed = performance.now() < resetArmedUntil;
+  resetBtn.hidden = demo;
+  resetBtn.disabled = demo || !hasSavedProgress();
+  resetBtn.classList.toggle('danger-arm', armed);
+  setText('reset-save', armed ? '确认清空？' : '新开一档');
+}
+
+const rankPerks = ['加速并连带两单','预备三单与薯条','空闲时跨岗补位','主动接手空岗','已满级'];
+function createTeamPanel() {
+  for (let i = 0; i < staffUpgrades.length; i++) {
+    const row = el('div', 'staff-row');
+    row.id = 'staff-row-' + i;
+    row.innerHTML = '<label><span id="worker-label-' + i + '"></span><select id="role-' + i + '">' +
+      '<option value="grill">烤台</option><option value="counter">堂食交餐</option>' +
+      '<option value="window">车窗交餐</option><option value="clean">清桌</option></select></label>' +
+      '<span class="assignment" id="assignment-' + i + '"></span>' +
+      '<div class="staff-training"><progress id="xp-' + i + '"></progress><span id="level-' + i + '"></span>' +
+      '<button type="button" class="small-btn" id="train-' + i + '">培训</button></div>';
+    $('crew-list').append(row);
+    $('train-' + i).addEventListener('click', () => train(i));
+  }
+}
+
+const shortcuts = [...document.querySelectorAll('[data-dest]')];
+function renderUI() {
+  if(shortcuts[3]) shortcuts[3].textContent=shift.site==='branch'?'外带':'车窗';
+  for (const el of shortcuts) el.hidden = !shift.hasPlayer || !built(station[el.dataset.dest]) || shift.site === 'branch' && el.dataset.dest === 'counter';
+  $('use-near').hidden = !shift.hasPlayer;
+  const running = shift.mode === 'running';
+  const seconds = Math.ceil(shiftLength - shift.time);
+  setText('time', Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'));
+  setText('money', '$' + shift.money);
+  $('money').classList.toggle('negative', shift.money < 0);
+  setText('income', '$' + shift.revenue);
+  setText('outlay', '$' + operatingCost(shift));
+  setText('profit', (profit(shift) < 0 ? '−$' : '$') + Math.abs(profit(shift)));
+  $('profit').classList.toggle('negative', profit(shift) < 0);
+  setText('floor-size', shift.site === 'branch' ? '车站外带' : shift.seats.length + ' 桌 · ' + (shift.purchased.counterB ? '双柜' : '单柜') + ' · ' + (shift.purchased.driveB ? '双车道' : '单车道'));
+  $('demo-tag').hidden = !demo;
+  $('leave-demo').hidden = !demo;
+  const overhead = fixedCosts(shift);
+  $('outlay').title = '食材 $' + shift.costs.ingredients + ' · 工资 $' + shift.costs.wages + ' · 租金 $' + shift.costs.rent + ' · 水电 $' + shift.costs.utilities;
+  setText('crew-info', '全班工资 $' + overhead.wages + ' · 租金 $' + overhead.rent + ' · 水电 $' + overhead.utilities + '，按在岗时间计费。工作积累经验，培训可立即升一级。');
+  setText('served', shift.sold + ' / ' + shift.goal);
+  const phase = shift.mode === 'ready' ? '待营业' : shift.mode === 'done' ? '已打烊' : shift.time >= lastOrderTime ? '收尾交餐' : shift.site === 'branch' ? '外带营业' : open() ? '双线营业' : '暖场';
+  setText('phase', '第 ' + shift.night + ' 班 · ' + phase);
+  setText('dine', shift.dine.length + ' 人 · ' + shift.seats.filter(seat => seat === null).length + '/' + shift.seats.length + ' 空桌');
+  setText('drive-label', shift.site === 'branch' ? '车站外带' : '汽车取餐');
+  setText('drive-preview-title', shift.site === 'branch' ? '外带接下来三单' : '车窗接下来三单');
+  setText('drive', open() ? shift.drive.length + (shift.site === 'branch' ? ' 人' : ' 辆') : '尚未开放');
+  $('dine-tile').hidden = shift.site === 'branch';
+  renderLocationsBar();
+  const variedMenu = shift.purchased.fryer;
+  const order = shift.dine[0];
+  $('dine-order').hidden = !(variedMenu || shift.purchased.counterB) || !order;
+  if (order) setText('dine-order', shift.purchased.counterB
+    ? [0,1].map(bay => (bay ? 'B ' : 'A ') + (front('dine',bay)?.meal.name ?? '空')).join(' · ')
+    : '下一单 · ' + order.meal.name);
+  renderDrivePreview();
+  setText('shelf', variedMenu ? '汉堡 ' + shift.ready + ' · 薯条 ' + shift.friesReady : shift.ready + ' / ' + shift.capacity + ' 份');
+  setText('carry', variedMenu ? '汉堡 ' + shift.player.carry + ' · 薯条 ' + shift.player.fries : shift.player.carry + ' / ' + carryLimit() + ' 份');
+  renderTraffic();
+  const [hint, tone] = shift.site === 'branch' && !shift.hasPlayer && !shift.staff.some(worker => worker.role === 'grill')
+    ? ['外带店需要有人备餐。可以为店员调整岗位。', 'alert'] : message();
+  setText('bottleneck', hint);
+  $('bottleneck').dataset.tone = tone;
+  setText('build-idea', shift.site === 'branch' ? (shift.purchased[branchHire]
+    ? '常驻员工负责备餐，下一班可以把老店的人留在原岗位。'
+    : '想留在老店守车窗，可以为车站店聘请常驻备餐员工。') : buildIdea());
+  const toast = shift.toast?.until > shift.time ? shift.toast : null;
+  const target = running && shift.hasPlayer ? nearby() : null;
+  const switchHint = branchShop ? ' · Tab / 1-2 切店' : '';
+  const prompt = toast ? toast.text : target ? stationHint(target)
+    : shift.hasPlayer ? '点工位自动走过去操作 · WASD 移动 · E 交互' + switchHint : '这里由店员经营，可在右侧调岗' + switchHint;
+  setText('prompt', prompt);
+  $('prompt').style.color = toast?.tone === 'alert' ? 'var(--red)' : '';
+  const localUpgrades = shift.site === 'branch' ? branchUpgrades : mainUpgrades;
+  setText('upgrade-count', localUpgrades.filter(item => shift.purchased[item]).length + ' / ' + localUpgrades.length);
+  for (const item of upgradeItems) {
+    const button = $('buy-' + item);
+    button.hidden = !localUpgrades.includes(item);
+    button.disabled = !canBuy(item);
+    button.dataset.bought = String(!!shift.purchased[item]);
+    button.querySelector('.price').textContent = shift.purchased[item] ? '已完成' : '$' + price[item];
+  }
+  for (const item of ['hall12','hall16','counterB','driveB','line','staff4','staff5']) {
+    const note = $(item + '-note');
+    if (!note.dataset.full) note.dataset.full = note.textContent;
+    note.textContent = lockedReason(item) || note.dataset.full;
+  }
+  setText('table-note', lockedReason('table') || '客满时能多接待一桌');
+  setText('lane-note', lockedReason('lane') || '车辆进队和靠窗提速约 30%');
+  setText('seats-note', lockedReason('seats') || '增加第五桌，提升堂食周转上限');
+  setText('seat6-note', lockedReason('seat6') || '扩充堂食容量至 6 桌');
+  setText('dining-room-note', lockedReason('dining-room') || '再增加两桌，总共可接待 8 桌');
+  setText('staff2-note', lockedReason('staff2') || '可以独立分派岗位');
+  setText('staff3-note', lockedReason('staff3') || '可让堂食与车窗同时有人交餐');
+  setText('fryer-note', lockedReason('fryer') || '开售薯条，约 4 秒能炸两份');
+  setText('combo-note', lockedReason('combo') || '每单需要同时备齐汉堡和薯条');
+  $('menu-plan-setting').hidden = !shift.purchased.fryer;
+  $('menu-plan').disabled = !running;
+  $('plan-combo').disabled = !shift.purchased.combo;
+  if ($('menu-plan').value !== shift.menuPlan) $('menu-plan').value = shift.menuPlan;
+  $('staffing').hidden = !shift.staff.length || activeUpgradeTab !== 'team';
+  setText('auto-sold', '店员本班交餐 ' + shift.autoSold + ' / ' + shift.sold + ' 份');
+  for (let i = 0; i < staffUpgrades.length; i++) {
+    const worker = shift.staff[i];
+    $('staff-row-' + i).hidden = !worker;
+    const role = $('role-' + i);
+    role.disabled = !running || !worker || !!worker.fixedRole;
+    for (const option of Array.from(role.options ?? [])) {
+      option.disabled = shift.site === 'branch' && option.value !== 'grill' && option.value !== 'window';
+      if (option.value === 'window') option.textContent = shift.site === 'branch' ? '外带交餐' : '车窗交餐';
+    }
+    if (!worker) continue;
+    const level = grade(worker);
+    const cap = milestones[level+1] ?? 330;
+    setText('worker-label-' + i, worker.label + ' · ' + ranks[level]);
+    const meter = $('xp-' + i);
+    meter.max = cap;
+    meter.value = worker.xp;
+    setText('level-' + i, worker.xp + '/' + cap + ' · $' + salaries[level] + '/班');
+    const trainBtn = $('train-' + i);
+    trainBtn.disabled = !running || !courses[level] || shift.money < courses[level];
+    trainBtn.textContent = level === 4 ? '最高级' : '培训 $' + courses[level];
+    trainBtn.title = rankPerks[level];
+    meter.title = rankPerks[level];
+    if (role.value !== worker.role) role.value = worker.role;
+    setText('assignment-' + i, worker.status + (level < 4 ? ' · 下级' + rankPerks[level] : ''));
+  }
+  renderAudioAndReset();
+  renderLog();
+}
+
+function el(tag, className, textContent = '') {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (textContent !== '') node.textContent = textContent;
+  return node;
+}
+
+function buildLossBreakdown(shop) {
+  const items = [];
+  const labelMap = lossCauseLabels[shop.site] || {};
+  for (const [channel, counts] of Object.entries(shop.lossCauses)) {
+    if (shop.site === 'branch' && channel === 'dine') continue;
+    for (const [cause, count] of Object.entries(counts)) {
+      if (count > 0) items.push({ label: labelMap[channel]?.[cause] || cause, count });
+    }
+  }
+  items.sort((a, b) => b.count - a.count);
+  return items;
+}
+
+function renderShopLedgerCard(shop) {
+  const card = el('section', 'ledger-shop');
+  const head = el('div', 'ledger-shop-head');
+  head.append(
+    el('h4', '', shopNames[shop.site]),
+    el('span', '', shop.hasPlayer ? '你亲自守店' : '店员自主经营')
+  );
+  card.append(head);
+
+  const stats = el('div', 'ledger-stats');
+  const net = profit(shop) - shop.investment;
+  const rate = retention(shop);
+  const statRows = [
+    ['营业收入', '$' + shop.revenue, 'gold'],
+    ['经营成本', '$' + operatingCost(shop), ''],
+    ['经营利润', '$' + profit(shop), profit(shop) < 0 ? 'red' : 'mint'],
+    ['建设与培训', '$' + shop.investment, ''],
+    ['门店净收支', (net >= 0 ? '+$' : '-$') + Math.abs(net), net >= 0 ? 'mint' : 'red'],
+    ['完成单量', shop.sold + ' / ' + shop.goal, shop.sold >= shop.goal ? 'mint' : ''],
+    ['店员交餐', shop.autoSold + ' 单', ''],
+    ['留客率', rate === null ? '—' : rate.toFixed(1) + '%', rate !== null && rate >= retentionGoal ? 'mint' : (shop.missed ? 'red' : '')],
+  ];
+  for (const [label, value, cls] of statRows) {
+    const box = el('div', 'ledger-stat');
+    box.append(el('span', '', label), el('strong', cls, value));
+    stats.append(box);
+  }
+  card.append(stats);
+  const costs = shop.costs;
+  card.append(el('div', 'ledger-channels', '食材 $' + costs.ingredients + ' · 工资 $' + costs.wages + ' · 租金 $' + costs.rent + ' · 水电 $' + costs.utilities));
+  if (shop.site === 'main' && (shop.purchased.counterB || shop.purchased.driveB || shop.purchased.hall12)) {
+    const lines = [];
+    if (shop.purchased.counterB) lines.push('堂食 A/B 柜 ' + shop.servedByBay.dine.join('/') + ' 单');
+    if (shop.purchased.driveB) lines.push('车道 A/B 窗 ' + shop.servedByBay.drive.join('/') + ' 单');
+    if (shop.purchased.hall12) lines.push('聚餐 ' + shop.groups + ' 单');
+    card.append(el('div','ledger-channels',lines.join(' · ')));
+  }
+
+  const chBox = el('div', 'ledger-channels');
+  const fmtWait = t => t.sold ? '均等 ' + (t.wait / t.sold).toFixed(1) + 's' : '暂无完单';
+  if (shop.site === 'main') {
+    const d = shop.totals.dine;
+    const w = shop.totals.drive;
+    chBox.textContent = '堂食 ' + d.sold + ' 单（' + fmtWait(d) + '，流 ' + d.lost + '） · 车窗 ' + w.sold + ' 单（' + fmtWait(w) + '，流 ' + w.lost + '） · 打烊未交 ' + shop.closingUnserved + ' 单';
+  } else {
+    const w = shop.totals.drive;
+    chBox.textContent = '外带 ' + w.sold + ' 单（' + fmtWait(w) + '，到店 ' + w.arrived + ' 人，流失 ' + w.lost + ' 单） · 打烊未交 ' + shop.closingUnserved + ' 单';
+  }
+  card.append(chBox);
+
+  const lossWrap = el('div');
+  lossWrap.append(el('p', 'ledger-section-title', '流失原因拆解（共流失 ' + shop.missed + ' 单）'));
+  const lossList = el('div', 'loss-list');
+  const causes = buildLossBreakdown(shop);
+  if (!causes.length) {
+    lossList.append(el('span', 'loss-pill ok', shop.closingUnserved ? '另有 ' + shop.closingUnserved + ' 单打烊未交' : '本班零流失'));
+  } else {
+    for (const item of causes) {
+      lossList.append(el('span', 'loss-pill', item.label + ' ' + item.count + ' 单'));
+    }
+  }
+  lossWrap.append(lossList);
+  card.append(lossWrap);
+
+  const buyWrap = el('div');
+  buyWrap.append(el('p', 'ledger-section-title', '本班投入明细'));
+  const buyList = el('div', 'loss-list');
+  if (shop.openingCost > 0) {
+    buyList.append(el('span', 'loss-pill buy-chip', '车站开店费 -$' + shop.openingCost));
+  }
+  for (const entry of shop.upgradeList) {
+    buyList.append(el('span', 'loss-pill buy-chip', entry.name + ' -$' + entry.cost));
+  }
+  if (shop.openingCost === 0 && !shop.upgradeList.length) {
+    buyList.append(el('span', 'loss-pill ok', '本班无新增设备支出'));
+  }
+  buyWrap.append(buyList);
+  card.append(buyWrap);
+
+  return card;
+}
+
+function renderShiftLedger() {
+  const container = $('shift-ledger');
+  container.replaceChildren();
+  const shops = branchShop ? [mainShop, branchShop] : [mainShop];
+  const totalRevenue = shops.reduce((sum, s) => sum + s.revenue, 0);
+  const totalInvest = shops.reduce((sum, s) => sum + s.investment, 0);
+  const expenses = shops.reduce((sum,s) => sum + operatingCost(s), 0);
+  const net = totalRevenue - expenses - totalInvest;
+  const totalSold = shops.reduce((sum, s) => sum + s.sold, 0);
+  const totalMissed = shops.reduce((sum, s) => sum + s.missed, 0);
+
+  const summary = el('div', 'ledger-summary');
+  const addChip = (prefix, val, cls = '') => {
+    const span = el('span', '', prefix);
+    span.append(el('strong', cls, val));
+    summary.append(span);
+  };
+  addChip('总收入 ', '$' + totalRevenue);
+  addChip('经营成本 ', '$' + expenses);
+  addChip('建设与培训 ', '$' + totalInvest);
+  addChip('现金净增 ', (net >= 0 ? '+$' : '-$') + Math.abs(net), net >= 0 ? 'pos' : 'neg');
+  addChip('总出餐 ', totalSold + ' 单');
+  addChip('总流失 ', totalMissed + ' 单', totalMissed === 0 ? 'pos' : 'neg');
+  addChip('当前共用现金 ', '$' + mainShop.money);
+  container.append(summary);
+
+  const grid = el('div', 'ledger-grid');
+  for (const s of shops) grid.append(renderShopLedgerCard(s));
+  container.append(grid);
+}
+
+function showMode() {
+  const running = shift.mode === 'running';
+  const done = shift.mode === 'done';
+  document.body.dataset.mode = shift.mode;
+  $('veil').hidden = running;
+  $('pause').disabled = shift.mode !== 'running' && shift.mode !== 'paused';
+  $('again').disabled = shift.mode !== 'running' && shift.mode !== 'paused';
+  $('trial-plan').hidden = !planning;
+  $('dialog-actions').hidden = planning;
+  $('shift-ledger').hidden = !done || planning;
+  $('dialog-card').classList.toggle('card--wide', done && !planning);
+
+  const canPlan = shift.mode === 'ready' || done;
+  $('preview-start').hidden = demo || planning || shift.mode !== 'ready';
+  const checkpoint = canPlan ? upcomingOpening() : opening;
+  const hasBranch = !!checkpoint.branch;
+
+  $('trial-open').hidden = !canPlan || planning || checkpoint.night < 3;
+  $('solo-play').hidden = !canPlan || planning || !hasBranch;
+  $('card-export').hidden = !done || planning;
+
+  setText('trial-open', hasBranch ? '调整双店排班' : '筹备车站分店 · $' + branchCost);
+  setText('pause', shift.mode === 'paused' ? '继续' : '暂停');
+  $('plan-hint').hidden = true;
+
+  if (running) { canvas.focus({ preventScroll: true }); return; }
+  keys.clear();
+
+  if (shift.mode === 'paused') {
+    setText('dialog-title', '暂停营业');
+    setText('dialog-text', branchShop ? '两家店同时暂停。按 P 继续这班。' : '队列和烤炉已暂停。按 P 继续这班。');
+    setText('play', '继续营业');
+  } else if (done) {
+    const next = nextOpening();
+    if (branchShop) {
+      setText('dialog-title', '第 ' + mainShop.night + ' 班 · 双店班后账单');
+      setText('dialog-text', '下一班目标：老店 ' + next.target + ' 单 · 车站店 ' + (next.branch?.target ?? 28) + ' 单。');
+    } else {
+      const high = mainShop.trafficTier === 2;
+      const rate = retention(mainShop);
+      const title = mainShop.sold < mainShop.goal ? '第 ' + mainShop.night + ' 班 · 打烊账单'
+        : !high ? '第 ' + mainShop.night + ' 班 · 今晚达标！'
+        : rate >= retentionGoal ? '第 ' + mainShop.night + ' 班 · 高峰目标达成！' : '第 ' + mainShop.night + ' 班 · 出餐达标';
+      setText('dialog-title', title);
+      setText('dialog-text', '下一班目标 ' + next.target + ' 单。客流与产能画像已自动结转。');
+    }
+    renderShiftLedger();
+    if (hasBranch && !planning) {
+      $('plan-hint').hidden = false;
+      setText('plan-hint', '默认续开双店：' + describePlan(defaultBranchPlan(checkpoint), checkpoint));
+    }
+    setText('play', hasBranch ? '双店开下一班' : '开下一班');
+  } else if (shift.mode === 'ready' && shift.night > 1) {
+    setText('dialog-title', '开始第 ' + shift.night + ' 班');
+    setText('dialog-text', hasBranch
+      ? '已带上上班现金、两店设备与客流画像。老店目标 ' + shift.goal + ' 单，车站店目标 ' + (checkpoint.branch.target ?? 28) + ' 单。'
+      : '已带上上一班的现金、设备和店员。客流会参考上班的出餐表现，本班目标 ' + shift.goal + ' 单。');
+    if (hasBranch && !planning) {
+      $('plan-hint').hidden = false;
+      setText('plan-hint', '默认双店排班：' + describePlan(defaultBranchPlan(checkpoint), checkpoint));
+    }
+    setText('play', hasBranch ? '继续双店营业' : '开门营业');
+  } else {
+    setText('dialog-title', '从一台烤炉开始');
+    setText('dialog-text', '点烤台开烤，再点取餐架和堂食柜台。也可用 WASD 移动、E 操作。双店试玩有 6200 金币，退出或刷新即结束，不影响正式存档。');
+    setText('play', '开门营业');
+  }
+  (planning ? $('trial-player') : $('play')).focus({ preventScroll: true });
+}
+
+function upcomingOpening() {
+  return shift.mode === 'done' ? nextOpening() : opening;
+}
+
+function viewShop(site, silent = false) {
+  if (site === 'branch' && !branchShop) return;
+  const prev = viewedShop;
+  const changed = prev !== site;
+  viewedShop = site;
+  shift = site === 'main' ? mainShop : branchShop;
+  keys.clear();
+  for (const id of Object.keys(shopNames)) $('view-' + id).setAttribute('aria-pressed', String(site === id));
+  $('tab-shop').hidden = site === 'branch';
+  $('tab-expand').hidden = site === 'branch';
+  sizeCanvas();
+  if (site === 'branch' && ['shop','expand'].includes(activeUpgradeTab)) showUpgradeTab('kitchen');
+  if (changed && !silent && shift.mode === 'running') {
+    sound.play('switch', false);
+    record('view_shop', { from: prev, to: site });
+  }
+  renderUI();
+  draw();
+}
+
+function showUpgradeTab(selected) {
+  activeUpgradeTab = selected;
+  $('staffing').hidden = !shift.staff.length || selected !== 'team';
+  for (const tab of upgradeTabs) {
+    const active = tab === selected;
+    $('tab-' + tab).setAttribute('aria-pressed', String(active));
+    $('upgrades-' + tab).hidden = !active;
+  }
+}
+
+function openTrialPlan() {
+  if (shift.mode !== 'ready' && shift.mode !== 'done') return;
+  const checkpoint = upcomingOpening();
+  if (checkpoint.night < 3) return;
+  planning = true;
+  const preset = checkpoint.branch ? defaultBranchPlan(checkpoint) : { player: 'branch', worker: null };
+  $('trial-player').value = preset.player;
+  const picker = $('trial-worker');
+  picker.replaceChildren(new Option('不调派员工', 'none'));
+  staffUpgrades.forEach((item, index) => {
+    if (!checkpoint.owned.includes(item)) return;
+    const role = checkpoint.roles[index] ?? defaultRoles[index];
+    const roles = { grill: '烤台', counter: '堂食交餐', window: '车窗交餐', clean: '清桌' };
+    picker.add(new Option((index + 1) + ' 号店员 · ' + roles[role], String(index)));
+  });
+  picker.value = preset.worker === null ? 'none' : String(preset.worker);
+  renderTrialPlan();
+  showMode();
+}
+
+function renderTrialPlan() {
+  const checkpoint = upcomingOpening();
+  const worker = $('trial-worker').value;
+  const stay = $('trial-player').value === 'main';
+  const cost = checkpoint.branch ? 0 : branchCost;
+  const remainingRoles = staffUpgrades.flatMap((item, index) => checkpoint.owned.includes(item) && String(index) !== worker
+    ? [checkpoint.roles[index] ?? defaultRoles[index]] : []);
+  const hasCoverage = remainingRoles.includes('window') && remainingRoles.includes('grill');
+  const cashLine = cost ? '开店投入 $' + cost + '，当前共用资金 $' + checkpoint.money + '。' : '车站店已开张，本班无开店费。';
+  const oldShopLine = !stay && !hasCoverage ? '老店车窗缺烤台或接班人，开班后可调岗。' : '';
+  const hasCook = checkpoint.branch?.owned.includes(branchHire);
+  const branchLine = hasCook ? (worker === 'none' ? '常驻员工已能备餐，老店人手可留在原岗位。' : '常驻员工负责备餐，调派员工也会到场。')
+    : worker === 'none' ? (stay ? '请调一位员工到车站备餐。' : '车站店员负责交餐，你负责备餐。') : '调派员工负责备餐，车站店员负责交餐。';
+  setText('trial-coverage', cashLine + branchLine + oldShopLine);
+  $('trial-submit').disabled = checkpoint.money < cost || stay && worker === 'none' && !hasCook;
+}
+
+function startTrial(event) {
+  event.preventDefault();
+  if (!planning || $('trial-submit').disabled) return;
+  const plan = { player: $('trial-player').value, worker: $('trial-worker').value === 'none' ? null : Number($('trial-worker').value) };
+  opening = upcomingOpening();
+  start(plan);
+}
+
+function start(plan = null) {
+  sound.unlock();
+  disarmReset();
+  planning = false;
+  trialPlan = plan;
+  const wallet = { cash: opening.money - (plan && !opening.branch ? branchCost : 0) };
+  shift = mainShop = newShift('running', opening, wallet);
+  const transfer = plan && mainShop.staff.find(worker => worker.slot === plan.worker);
+  if (transfer) mainShop.staff = mainShop.staff.filter(worker => worker !== transfer);
+  mainShop.hasPlayer = !plan || plan.player === 'main';
+  refreshCapacity();
+  rebuildGrid();
+  branchShop = plan ? createBranch(opening, wallet, plan, transfer) : null;
+  if (branchShop) {
+    shift = branchShop;
+    rebuildGrid();
+    record('start', {
+      shift: branchShop.night, site: 'branch', cash: branchShop.money, goal: branchShop.goal,
+      menuPlan: branchShop.menuPlan, upgrades: branchUpgrades.filter(item => branchShop.purchased[item]),
+      staffing: branchShop.staff.map(worker => worker.role),
+      rates: { drive: logNumber(branchShop.demand.drive.rate) },
+    });
+    record('branch_open', { player: plan.player, worker: plan.worker, cost: branchShop.openingCost });
+  }
+  shift = mainShop;
+  previous = undefined;
+  uiDue = 0;
+  keys.clear();
+  $('log-picker').value = 'current';
+  record('start', {
+    shift: shift.night, site: 'main', cash: shift.money, tables: shift.seats.length, goal: shift.goal,
+    menuPlan: shift.menuPlan, upgrades: upgradeItems.filter(item => shift.purchased[item]),
+    staffing: shift.staff.map(worker => worker.role),
+    rates: Object.fromEntries(arrivals.map(({ channel }) => [channel, logNumber(shift.demand[channel].rate)])),
+  });
+  if (plan) record('trial_plan', { ...plan, cost: branchShop.openingCost });
+  sound.play('open', false);
+  viewShop(plan?.player ?? 'main', true);
+  showMode();
+}
+
+function restart() {
+  if (shift.mode !== 'running' && shift.mode !== 'paused') return;
+  record('restart');
+  archiveLog('restarted');
+  start(trialPlan);
+}
+
+function play() {
+  sound.unlock();
+  if (shift.mode === 'paused') { pause(); return; }
+  const checkpoint = upcomingOpening();
+  if (checkpoint.branch) {
+    const plan = defaultBranchPlan(checkpoint);
+    const hasCook = !!checkpoint.branch.owned?.includes(branchHire);
+    if (plan.player === 'main' && plan.worker === null && !hasCook) {
+      openTrialPlan();
+      return;
+    }
+    if (shift.mode === 'done') opening = checkpoint;
+    start(plan);
+    return;
+  }
+  if (shift.mode === 'done') opening = checkpoint;
+  start(null);
+}
+
+function playSoloMain() {
+  sound.unlock();
+  if (shift.mode !== 'ready' && shift.mode !== 'done') return;
+  if (shift.mode === 'done') opening = nextOpening();
+  start(null);
+}
+
+function disarmReset() {
+  resetArmedUntil = 0;
+  if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; }
+}
+
+function handleResetClick() {
+  if (demo || !hasSavedProgress()) return;
+  const now = performance.now();
+  if (now >= resetArmedUntil) {
+    resetArmedUntil = now + 4000;
+    if (resetTimer) clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => { disarmReset(); renderAudioAndReset(); }, 4050);
+    renderAudioAndReset();
+    return;
+  }
+  disarmReset();
+  if (shift.mode === 'running' || shift.mode === 'paused') {
+    record('reset_save');
+    archiveLog('reset');
+  }
+  try { window.localStorage.removeItem(storageKey); } catch { /* ignore */ }
+  opening = initialOpening();
+  trialPlan = null;
+  planning = false;
+  branchShop = null;
+  viewedShop = 'main';
+  shift = mainShop = newShift('ready', opening);
+  rebuildGrid();
+  viewShop('main', true);
+  notify('已清空进度存档，可从第 1 班重新开档（游玩记录已保留）。');
+  showMode();
+  renderUI();
+}
+
+function advanceShift(dt) {
+  shift = mainShop;
+  update(dt);
+  if (branchShop) {
+    shift = branchShop;
+    update(dt);
+  }
+  shift = viewedShop === 'branch' ? branchShop : mainShop;
+  if (mainShop.mode !== 'done' || branchShop && branchShop.mode !== 'done') return;
+  archiveLog();
+  if (!demo) try { window.localStorage.setItem(storageKey, JSON.stringify(nextOpening())); } catch { /* Continue in this tab. */ }
+  sound.play('open', false);
+  showMode();
+  renderUI();
+}
+
+function pause() {
+  if (shift.mode !== 'running' && shift.mode !== 'paused') return;
+  const mode = shift.mode === 'running' ? 'paused' : 'running';
+  mainShop.mode = mode;
+  if (branchShop) branchShop.mode = mode;
+  record(shift.mode === 'paused' ? 'pause' : 'resume');
+  previous = undefined;
+  showMode();
+  renderUI();
+}
+
+function rect(x, y, w, h, r, fill, stroke) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+}
+
+function oval(x, y, rx, ry, color) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function stroke(x1, y1, x2, y2, color, width = 1) {
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.lineWidth = width;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+}
+
+function text(label, x, y, size, color, align = 'center') {
+  ctx.font = `700 ${size}px "Segoe UI", "Microsoft YaHei UI", sans-serif`;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+  ctx.fillText(label, x, y);
+}
+
+function glow(x, y, radius, color) {
+  const light = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  light.addColorStop(0, color);
+  light.addColorStop(1, '#ffffff00');
+  ctx.fillStyle = light;
+  ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+}
+
+function progress(x, y, w, value, color) {
+  rect(x, y, w, 4, 2, '#233737');
+  if (value > 0) rect(x, y, w * clamp(value, 0, 1), 4, 2, color);
+}
+
+function burger(x, y, scale = 1) {
+  oval(x, y + 6 * scale, 10 * scale, 3 * scale, '#d98b45');
+  rect(x - 10 * scale, y + 1 * scale, 20 * scale, 5 * scale, 2 * scale, '#774835');
+  rect(x - 10 * scale, y - 1 * scale, 20 * scale, 3 * scale, 1 * scale, '#86ab60');
+  oval(x, y - 2 * scale, 10 * scale, 4.5 * scale, '#f0b15e');
+  stroke(x - 2 * scale, y - 4 * scale, x + 1 * scale, y - 4 * scale, '#ffe4ad', scale);
+}
+
+function friesIcon(x, y, scale = 1) {
+  for (let i = 0; i < 4; i++) {
+    rect(x + (i * 4 - 8) * scale, y - (8 + i % 2 * 2) * scale, 3 * scale, 13 * scale, scale, '#ffd180');
+  }
+  rect(x - 9 * scale, y - 1 * scale, 18 * scale, 10 * scale, 2 * scale, '#bd654f');
+  stroke(x - 3 * scale, y + 4 * scale, x + 3 * scale, y + 4 * scale, '#ffcf80', 1.5 * scale);
+}
+
+function mealIcon(meal, x, y) {
+  if (meal.burgers) burger(x - (meal.fries ? 7 : 0), y, .68);
+  if (meal.fries) friesIcon(x + (meal.burgers ? 7 : 0), y, .68);
+}
+
+function orderToken(guest, x, y) {
+  if (!shift.purchased.fryer) return;
+  const tone = guest.meal === meals.combo ? '#645267' : guest.meal === meals.fries ? '#725139' : '#3f5d4a';
+  rect(x - 9, y - 8, 18, 16, 4, tone, '#e5c19a');
+  text(guest.meal.token, x, y, 11, '#fff0cd');
+}
+
+function paintGarden() {
+  if (!shift.purchased.hall12) return;
+  const bottom = map.bottom + 9;
+  rect(33,505,609,bottom-490,9,'#4b4637');
+  rect(43,506,589,bottom-506,5,'#8e6746');
+  for (let x = 44; x < 632; x += 21) {
+    rect(x,506,19,bottom-506,1, x % 2 ? '#ac7950' : '#b6845b');
+    for (let y = 535 + x % 50; y < bottom; y += 96) stroke(x,y,x+19,y,'#5c493679',1);
+  }
+  for (let x = 56; x < 630; x += 34) {
+    oval(x,bottom+8,17,9,'#275445');
+    oval(x+4,bottom+5,11,6,'#397458');
+    oval(x-4,bottom+5,3,2,'#efa58a');
+  }
+  for (const x of [55,616]) {
+    for (let y = 538; y < bottom - 12; y += 35) {
+      rect(x-8,y-7,16,18,3,'#5f483c');
+      oval(x,y-5,12,10,'#305849');
+      oval(x-3,y-9,8,6,'#548360');
+    }
+  }
+  for (const y of (shift.purchased.hall16 ? [509,615] : [509])) {
+    stroke(55,y,620,y,'#403c30',2);
+    for (let x = 65; x < 626; x += 41) {
+      glow(x,y+4,26,'#ffce6a88');
+      oval(x,y+3,3.5,4,'#fff2a9');
+    }
+    rect(282,y-10,112,22,6,'#1c4438','#c7aa68');
+    text(y === 509 ? '南侧花园' : '沿街露台',338,y+1,13,'#ffe8b0');
+  }
+}
+
+function paintExterior() {
+  const night = ctx.createLinearGradient(0,0,900,map.height);
+  night.addColorStop(0, '#304747');
+  night.addColorStop(1, '#142728');
+  ctx.fillStyle = night;
+  ctx.fillRect(0,0,900,map.height);
+  rect(650, 0, 237, map.height, 0, '#344444');
+  rect(657, 0, 123, map.height, 0, '#3b4c4a');
+  rect(784, 0, 103, map.height, 0, shift.purchased.driveB ? '#384749' : '#273b3c');
+  stroke(653,0,653,map.height,'#ad9d77',4);
+  stroke(887,0,887,map.height,'#61716b',2);
+  for (let y = -8; y < map.height; y += 50) stroke(782,y,782,y+23,'#b3c4b2a3',2);
+  for (const x of (shift.purchased.driveB ? [740,829] : [740])) {
+    for (let y = 116; y < map.height; y += 123) {
+      stroke(x,y+12,x,y-12,'#8ca59788',3);
+      stroke(x,y-12,x-8,y-4,'#8ca59788',3);
+      stroke(x,y-12,x+8,y-4,'#8ca59788',3);
+    }
+    rect(x-31,51,62,25,6,'#1e3836','#709582');
+    text(x === 740 ? 'A 车道' : 'B 车道',x,64,13,'#fae9bd');
+  }
+  if (shift.purchased.driveB) {
+    stroke(650,257,864,257,'#e2ca7966',4);
+    stroke(650,265,864,265,'#e2ca7966',1);
+  } else {
+    for (let y = 70; y < map.height; y += 97) {
+      rect(810,y,46,65,11,'#1e3031');
+      for (let i = 0; i < 3; i++) {
+        oval(832 + (i % 2 ? 5 : -4),y+13+i*19,18,14,'#285749');
+        oval(829,y+11+i*19,10,8,'#386955');
+      }
+      glow(813,y-5,34,'#ffc66b45');
+      oval(813,y-5,3,4,'#ffe8a5');
+    }
+  }
+  glow(740, 28, 95, '#a0dae024');
+  glow(669, 170, 117, open() ? '#ffd79a37' : '#a1b9b11c');
+  rect(35, 50, 609, 482, 11, '#0c171ab8');
+  rect(33, 48, 609, 480, 10, '#856d53');
+  rect(40, 81, 594, 428, 4, '#aa8b69');
+  ctx.fillStyle = '#cdb797';
+  ctx.fillRect(43, 85, 589, 227);
+  for (let y = 85; y < 312; y += 24) {
+    for (let x = 43; x < 632; x += 24) {
+      if ((Math.floor((y - 85) / 24) + Math.floor((x - 43) / 24)) % 2 === 0) continue;
+      ctx.fillStyle = '#c3aa88';
+      ctx.fillRect(x, y, Math.min(23, 632 - x), Math.min(23, 312 - y));
+    }
+  }
+  ctx.fillStyle = '#997556';
+  ctx.fillRect(43, 312, 589, 195);
+  for (let y = 313; y < 506; y += 14) {
+    stroke(44, y, 631, y, '#75513e76');
+    for (let x = 43 + (y % 37); x < 632; x += 89) stroke(x, y, x, y + 13, '#75513e6d');
+  }
+  stroke(255, 313, 632, 313, '#ebc193', 3);
+  rect(37, 48, 603, 36, 8, '#513a32');
+  for (let x = 44; x < 639; x += 20) {
+    const width = Math.min(20, 638 - x);
+    rect(x, 50, width, 15, 2, x % 40 === 4 ? '#cf9a69' : '#9f604c');
+  }
+  rect(275, 47, 131, 26, 6, '#293d34', '#b39565');
+  text('夜班汉堡站', 340, 60, 15, '#ffdab0');
+  rect(41, 506, 591, 13, 4, '#5b4434');
+  rect(45, 505, 75, 17, 3, '#7eab9b', '#4b6d61');
+  for (let i = 0; i < 3; i++) rect(493 + i * 43, 507, 29, 5, 2, '#ccb493');
+  paintGarden();
+  glow(170, 251, 133, '#ffe4aa27');
+  glow(440, 411, 156, '#ffda922d');
+}
+
+function paintStationExterior() {
+  rect(0, 0, 900, 550, 0, '#162d35');
+  rect(631, 63, 269, 344, 0, '#526366');
+  for (let y = 92; y < 399; y += 29) stroke(632, y, 900, y, '#647777', 1);
+  rect(633, 397, 267, 150, 0, '#263c45');
+  rect(639, 399, 261, 8, 0, '#d7ab51');
+  for (let x = 649; x < 900; x += 22) rect(x, 427, 6, 85, 1, '#574e47');
+  for (const y of [445, 487]) stroke(638, y, 900, y, '#8c9690', 4);
+  rect(32, 48, 611, 478, 11, '#392f2e');
+  rect(43, 79, 589, 430, 7, '#bda584');
+  for (let y = 100; y < 506; y += 28) stroke(45, y, 630, y, '#d0b594', 1);
+  glow(225, 224, 182, '#ffe4aa41');
+  glow(690, 156, 105, '#c6eff23d');
+  rect(43, 50, 588, 28, 5, '#396366');
+  text('夜班汉堡站 · 车站外带', 335, 64, 17, '#fff0c7');
+  rect(655, 83, 177, 32, 5, '#274451', '#91a9a8');
+  text('站台入口 →', 744, 99, 16, '#d8f4e9');
+  stroke(666, 199, 894, 199, '#d3bb83', 2);
+  for (let x = 674; x < 890; x += 40) oval(x, 200, 3, 3, '#fdc67b');
+}
+
+function paintStations() {
+  const grill = station.grill.box;
+  rect(grill.x, grill.y + 4, grill.w, grill.h, 8, '#705b4f');
+  rect(grill.x, grill.y, grill.w, grill.h, 8, '#66716a', '#4a584e');
+  text(shift.purchased.line ? '中央烤台 × 4' : '烤台',164,96,15,'#34261d');
+  shift.grills.forEach((batch, i) => {
+    const x = shift.grills.length === 1 ? 130 : 100 + i * 70;
+    rect(x, 114, 59, 38, 5, batch ? '#65462f' : '#333f3b');
+    for (let gap = 5; gap <= 30; gap += 5) stroke(x + 3, 114 + gap, x + 56, 114 + gap, '#abb39d53');
+    if (batch) {
+      oval(x + 30, 132, 13, 8, '#96552e');
+      oval(x + 30, 130, 10, 5, '#c7834f');
+      for (let n = 0; n < 3; n++) {
+        const step = reduceMotion?.matches ? 0 : (shift.time * 16 + n * 3) % 12;
+        oval(x + 23 + n * 6, 123 - step, 1.7 + step * .1, 2, '#f5dcc178');
+      }
+      progress(x + 3, 156, 53, (shift.time - batch.start) / (batch.finish - batch.start), '#ffc482');
+    }
+  });
+  const rack = station.rack.box;
+  rect(rack.x, rack.y + 4, rack.w, rack.h, 7, '#6d5c4c');
+  rect(rack.x, rack.y, rack.w, rack.h, 7, '#61756a', '#495c52');
+  rect(284, 111, 116, 36, 5, '#9aab8b');
+  text('取餐架', 342, 96, 15, '#34261d');
+  for (let i = 0; i < shift.capacity; i++) {
+    const col = i % 4;
+    const row = Math.floor(i / 4);
+    const x = 298 + col * 29;
+    const y = shift.capacity === 4 ? 128 : 120 + row * 16;
+    oval(x, y + 1, 10, 6, '#53695c80');
+    if (i < shift.ready) burger(x, y, .82);
+  }
+  if (shift.purchased.fryer) {
+    const { x, y, w, h } = station.fryer.box;
+    rect(x, y + 4, w, h, 7, '#795f47');
+    rect(x, y, w, h, 7, '#677567', '#465a51');
+    rect(x + 7, y + 7, w - 14, h - 15, 4, shift.frying ? '#8c6337' : '#3a4b42');
+    text('炸锅', x + w / 2, y - 9, 14, '#493526');
+    friesIcon(x + w / 2, y + 18, .8);
+    if (shift.frying) progress(x + 7, y + h - 7, w - 14, (shift.time - shift.frying.start) / fryTime, '#ffc482');
+    rect(412, 111, 34, 39, 5, '#526f5c', '#97a884');
+    friesIcon(429, 124, .78);
+    text(String(shift.friesReady), 429, 142, 11, '#ffe3ad');
+  }
+  if (built(station.counter)) {
+    const counter = station.counter.box;
+    rect(counter.x, counter.y + 5, counter.w, counter.h, 8, '#664234');
+    rect(counter.x, counter.y, counter.w, counter.h, 8, '#a3684c', '#72523c');
+    rect(91, 274, 157, 28, 4, '#ead1a5');
+    text(shift.purchased.counterB ? '堂食 A 柜' : '堂食柜台', 166, 289, 17, '#493326');
+    rect(218, 278, 23, 15, 3, '#3c5048');
+    rect(222, 281, 15, 5, 1, '#a6cda9');
+    rect(97, 279, 12, 15, 3, '#fff1cc', '#a38669');
+  }
+
+  if (shift.purchased.counterB) {
+    rect(344,232,109,44,7,'#654231');
+    rect(344,228,109,43,7,'#45685a','#244636');
+    rect(350,234,97,29,5,'#d7d3a5');
+    text('堂食 B 柜',397,248,15,'#294736');
+    rect(430,240,12,16,3,'#365350');
+    rect(433,243,6,5,1,'#a5d4a1');
+  }
+  if (shift.purchased.driveB) {
+    rect(590,228,52,74,6,'#523f37');
+    rect(597,234,38,62,4,'#aa805a');
+    rect(602,240,29,46,5,open() ? '#fbd39b' : '#77817b');
+    rect(505,218,78,22,5,'#355346');
+    text('汽车 B 窗',544,229,13,'#ffedc2');
+    glow(628,265,50,'#ffd08250');
+  }
+  const windowBox = station.window.box;
+  rect(windowBox.x - 11, windowBox.y, windowBox.w + 11, windowBox.h, 7, '#65483b');
+  rect(598, 127, 39, 79, 6, open() ? '#a58a66' : '#5e6660', '#52483c');
+  rect(602, 135, 31, 60, 5, open() ? '#e7c28b' : '#7f8b7e');
+  for (let y = 143; y < 192; y += 9) if (!open()) stroke(603, y, 632, y, '#47534b');
+  glow(627, 168, 54, open() ? '#ffe3a964' : '#ffffff00');
+  rect(508, 127, 81, 22, 5, open() ? '#3c5547' : '#66675c');
+  text(shift.site === 'branch' ? '外带柜台' : shift.purchased.driveB ? '汽车 A 窗' : '汽车窗口', 548, 138, 14, open() ? '#ffebbb' : '#ede6d5');
+  oval(625, 204, 4, 4, open() ? '#beefb4' : '#e1a487');
+  if (shift.purchased.menu) {
+    glow(681, 211, 44, '#facc8b64');
+    rect(665, 184, 37, 51, 5, '#34463c', '#b8be89');
+    rect(670, 189, 27, 36, 3, '#f4cc88');
+    burger(683, 199, .65);
+    text('$18', 683, 216, 10, '#553921');
+  }
+  if (shift.purchased.bus) {
+    rect(600, 399, 27, 41, 4, '#4f6c60', '#b9bb98');
+    text('回收', 613, 419, 10, '#ffe3a6');
+  }
+}
+
+function paintTable(id, i) {
+  const { x, y, r } = station[id].circle;
+  const seat = shift.seats[i];
+  for (const side of [-1, 1]) {
+    rect(x + side * (r + 8) - 9, y - 10, 18, 23, 7, '#744d45', '#694b3b');
+    rect(x + side * (r + 8) - 7, y - 8, 14, 16, 5, '#965954');
+  }
+  oval(x + 2, y + 5, r + 1, r, '#4d392d9a');
+  oval(x, y, r, r, '#593f33');
+  oval(x, y - 2, r - 2, r - 2, '#a27453');
+  oval(x, y - 3, r - 6, r - 6, '#bd936c');
+  if (seat) {
+    oval(x + 2, y - 2, 11, 10, '#ecdcc1');
+    if (seat === 'dirty') {
+      oval(x + 5, y - 3, 3, 1.8, '#9f684c');
+      oval(x, y + 1, 2.5, 1.4, '#875e48');
+      rect(x - 22, y + 11, 44, 17, 4, '#654337');
+      text('待清理', x, y + 20, 11, '#ffd1a2');
+    } else {
+      mealIcon(seat.meal, x + 2, y - 2);
+      progress(x - 16, y + 15, 32, (seat.done - shift.time) / seat.duration, '#f7d99e');
+      const walkingIn = shift.departures.some(guest => guest.mode === 'seat' && guest.tx === x + 11 && guest.ty === y - 22 && distance(guest, { x: guest.tx, y: guest.ty }) > 8);
+      if (!walkingIn) {
+        paintPerson(x + 11,y - 22,seat.color);
+        if (seat.group) paintPerson(x - 12,y - 21,'#ffd198');
+      }
+    }
+  } else {
+    oval(x, y - 1, 5, 5, '#e7cf9e');
+    stroke(x, y - 11, x, y + 7, '#e4caa4', 1);
+  }
+}
+
+function paintPerson(x, y, coat, step = 0, who = '') {
+  oval(x, y + 7, 13, 8, '#382b2a55');
+  if (who) oval(x, y + 8, 15, 9, who === '你' ? '#ffe6a94d' : '#b5ecd651');
+  stroke(x - 4, y + 5, x - 6, y + 12 + step * 2, '#3d4540', 4);
+  stroke(x + 4, y + 5, x + 6, y + 12 - step * 2, '#3d4540', 4);
+  oval(x, y + 2, 10, 10, coat);
+  if (who) rect(x - 5, y + 1, 10, 9, 3, who === '你' ? '#914f3a' : '#367869');
+  oval(x, y - 8, 8, 8, who === '你' ? '#f9e3ab' : '#5a4237');
+  oval(x, y - 5, 6, 5, '#e9b389');
+  if (who) {
+    rect(x - 11, y - 32, 22, 15, 4, '#233b34');
+    text(who, x, y - 24, 11, '#ffe7b8');
+  }
+}
+
+function paintCar(guest) {
+  const { x, y, color } = guest;
+  rect(x - 24, y - 15, 48, 37, 6, '#253534');
+  rect(x - 21, y - 25, 42, 53, 9, color, '#304847');
+  rect(x - 14, y - 13, 28, 31, 6, '#3d5f60');
+  rect(x - 12, y - 10, 24, 10, 3, '#799692');
+  rect(x - 12, y + 1, 24, 11, 3, color);
+  for (const side of [-1, 1]) {
+    oval(x + side * 13, y - 22, 4, 2.2, '#fff6cb');
+    oval(x + side * 13, y + 23, 3.7, 2.2, '#c66459');
+  }
+}
+
+function patienceBar(guest, x, y) {
+  const amount = 1 - (shift.time - guest.at) / guest.patience;
+  progress(x, y, 27, amount, amount < .27 ? '#fb926c' : '#bbeaa8');
+}
+
+function draw() {
+  if (shift.site === 'branch') paintStationExterior();
+  else paintExterior();
+  const traffic = [...shift.drive, ...shift.departures.filter(guest => guest.mode === 'drive')];
+  if (shift.site === 'branch') {
+    for (const guest of traffic) paintPerson(guest.x, guest.y, guest.color);
+  } else {
+    for (const car of traffic) glow(car.x, car.y - 40, 39, '#fff7cc45');
+    for (const car of traffic) paintCar(car);
+  }
+  shift.drive.forEach(car => {
+    if (shift.site === 'branch') {
+      patienceBar(car, car.x - 13, car.y + 17);
+      orderToken(car, car.x, car.y - 24);
+    } else {
+      patienceBar(car, car.x + 29, car.y);
+      orderToken(car, car.x + 38, car.y - 12);
+    }
+  });
+  paintStations();
+  shift.seats.forEach((_, i) => paintTable(tables[i], i));
+  shift.dine.forEach(guest => {
+    paintPerson(guest.x, guest.y, guest.color);
+    patienceBar(guest, guest.x + 14, guest.y - 7);
+    orderToken(guest, guest.x + 23, guest.y - 18);
+    if (guest.group) text('聚',guest.x-15,guest.y-9,11,'#fff4b3');
+  });
+  for (const guest of shift.departures) {
+    if (guest.mode === 'dine' || (guest.mode === 'seat' && distance(guest, { x: guest.tx, y: guest.ty }) > 8)) {
+      paintPerson(guest.x, guest.y, guest.color);
+    }
+  }
+  const { player, staff } = shift;
+  const target = shift.hasPlayer && shift.mode === 'running' ? nearby() : null;
+  if (target) oval(target.x, target.y + 4, 15, 7, '#fff0bd66');
+  if (player.path.length) oval(player.goal.x, player.goal.y, 10, 6, '#fff1b582');
+  for (const [i, worker] of staff.entries()) {
+    paintPerson(worker.x,worker.y,['#a4e0c5','#a3c8df','#cabbec','#edaa8c','#ecbbd2'][i],Math.sin(worker.stride),
+      grade(worker) === 4 ? '店长' : '员' + ((worker.slot ?? i) + 1));
+    if (grade(worker) >= 3) oval(worker.x + 10,worker.y - 30,3,3,'#ffca6d');
+    if (worker.carry) burger(worker.x + 13, worker.y + 4, .7);
+    if (worker.fries) friesIcon(worker.x - 13, worker.y + 4, .62);
+  }
+  if (shift.hasPlayer) paintPerson(player.x, player.y, '#f1cd8d', Math.sin(player.stride), '你');
+  for (let i = 0; i < player.carry; i++) burger(player.x + 14, player.y + 6 - i * 5, .7);
+  for (let i = 0; i < player.fries; i++) friesIcon(player.x - 14, player.y + 6 - i * 5, .62);
+  for (const effect of shift.sparks) {
+    const elapsed = shift.time - effect.at;
+    const lift = reduceMotion?.matches ? 0 : elapsed * 23;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, 2 * (1.05 - elapsed));
+    const width = Math.max(44, effect.label.length * 12 + 9);
+    rect(effect.x - width / 2, effect.y - 9 - lift, width, 18, 5, '#263d34');
+    text(effect.label, effect.x, effect.y - lift, 13, effect.tone === 'gold' ? '#ffd198' : '#cff1c5');
+    ctx.restore();
+  }
+}
+
+function sizeCanvas() {
+  document.body.dataset.terrace = String(map.height);
+  document.body.dataset.dual = String(!!branchShop);
+  $('scene').style.aspectRatio = map.width + ' / ' + map.height;
+  const bounds = canvas.getBoundingClientRect();
+  const density = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.max(1, Math.round(bounds.width * density));
+  canvas.height = Math.max(1, Math.round(bounds.height * density));
+  ctx.setTransform(canvas.width / map.width, 0, 0, canvas.height / map.height, 0, 0);
+  draw();
+}
+
+function clickedTarget(x, y) {
+  if (shift.purchased.driveB && x >= 505 && x <= 590 && y >= 218 && y <= 278) return station.windowB;
+  if (x >= 508 && x <= 589 && y >= 127 && y <= 182) return station.window;
+  if (shift.purchased.fryer && x >= 412 && x <= 446 && y >= 111 && y <= 150) return station.rack;
+  return stations.find(entry => {
+    if (!built(entry)) return false;
+    if (entry.box) {
+      const { x: left, y: top, w, h } = entry.box;
+      return x >= left - 3 && x <= left + w + 3 && y >= top - 12 && y <= top + h + 4;
+    }
+    return Math.hypot(x - entry.circle.x, y - entry.circle.y) <= entry.circle.r + 8;
+  });
+}
+
+canvas.addEventListener('click', event => {
+  sound.unlock();
+  if (shift.mode !== 'running' || !shift.hasPlayer) return;
+  const bounds = canvas.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  const x = (event.clientX - bounds.left) * map.width / bounds.width;
+  const y = (event.clientY - bounds.top) * map.height / bounds.height;
+  const target = clickedTarget(x, y);
+  const destination = target || { x, y };
+  const allowed = !!target || walkable(x, y);
+  if (allowed) walkTo(shift.player, destination, target);
+  record('move', { method: 'click', x: Math.round(x), y: Math.round(y), station: stationName(target),
+    reachable: allowed && shift.player.path.length > 0 });
+});
+
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const key = event.key.toLowerCase();
+  if (key === 'p' || key === 'escape') { if (!event.repeat) pause(); return; }
+  if (event.target.tagName === 'SELECT') return;
+  if (key === 'm' && !event.repeat) {
+    sound.toggle();
+    renderAudioAndReset();
+    return;
+  }
+  if (branchShop && shift.mode === 'running' && !event.repeat) {
+    if (key === 'tab') {
+      event.preventDefault();
+      viewShop(viewedShop === 'main' ? 'branch' : 'main');
+      return;
+    }
+    if (key === '1') { viewShop('main'); return; }
+    if (key === '2') { viewShop('branch'); return; }
+  }
+  if (shift.mode !== 'running' || !shift.hasPlayer) return;
+  if (Object.hasOwn(directions, key)) {
+    event.preventDefault();
+    if (!keys.has(key) && !event.repeat) {
+      sound.unlock();
+      const [dx, dy] = directions[key];
+      record('move', { method: 'keyboard', dx, dy, x: Math.round(shift.player.x), y: Math.round(shift.player.y) });
+    }
+    keys.add(key);
+  }
+  if (key === 'e' && !event.repeat) {
+    event.preventDefault();
+    sound.unlock();
+    const target = nearby();
+    if (shift.player.actAt === target) shift.player.actAt = null;
+    playAction(target, 'keyboard');
+  }
+});
+document.addEventListener('keyup', event => {
+  if (keys.delete(event.key.toLowerCase()) && !keys.size && shift.mode === 'running') {
+    record('move_stop', { x: Math.round(shift.player.x), y: Math.round(shift.player.y) });
+  }
+});
+window.addEventListener('blur', () => keys.clear());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && shift.mode === 'running') pause();
+});
+function beginPreview() {
+  if (demo || shift.mode !== 'ready') return;
+  demo = true;
+  history = [];
+  opening = {
+    night:4, money:6200, target:155, trafficTier:2,
+    owned:mainUpgrades.filter(id => !['hall12','hall16','counterB','driveB','line','staff4','staff5'].includes(id)),
+    roles:['grill','counter','window'], experience:{'main-0':103,'main-1':82,'main-2':193,'branch-window':50,'branch-cook':67},
+    rates:{dine:20,drive:16}, branch:{owned:[...branchUpgrades],rate:14,target:70,menuPlan:'balanced'}
+  };
+  start({player:'main',worker:null});
+  showUpgradeTab('expand');
+  notify('试玩资金 $6,200 · 点扩建开通新柜台，再到人手页雇员。');
+  renderUI();
+}
+
+function leavePreview() {
+  if (!demo) return;
+  demo = false;
+  disarmReset();
+  opening = loadOpening();
+  history = loadHistory();
+  trialPlan = null;
+  planning = false;
+  branchShop = null;
+  shift = mainShop = newShift('ready', opening);
+  rebuildGrid();
+  showUpgradeTab('kitchen');
+  viewShop('main', true);
+  showMode();
+}
+
+$('preview-start').addEventListener('click', beginPreview);
+$('leave-demo').addEventListener('click', leavePreview);
+$('play').addEventListener('click', play);
+$('solo-play').addEventListener('click', playSoloMain);
+$('card-export').addEventListener('click', () => exportLog(history[0] ?? buildCombinedLog()));
+$('trial-open').addEventListener('click', openTrialPlan);
+$('trial-player').addEventListener('change', renderTrialPlan);
+$('trial-worker').addEventListener('change', renderTrialPlan);
+$('trial-plan').addEventListener('submit', startTrial);
+$('trial-back').addEventListener('click', () => { planning = false; showMode(); });
+for (const site of Object.keys(shopNames)) $('view-' + site).addEventListener('click', () => viewShop(site));
+$('mute-toggle').addEventListener('click', () => { sound.toggle(); renderAudioAndReset(); });
+$('pause').addEventListener('click', pause);
+$('again').addEventListener('click', restart);
+$('reset-save').addEventListener('click', handleResetClick);
+$('log-picker').addEventListener('change', renderLog);
+$('export-log').addEventListener('click', () => exportLog());
+$('menu-plan').addEventListener('change', event => {
+  const plan = event.target.value;
+  if (shift.mode !== 'running' || !shift.purchased.fryer || !menuPlans.includes(plan) || plan === shift.menuPlan || plan === 'combo' && !shift.purchased.combo) return;
+  shift.menuPlan = plan;
+  refreshCapacity();
+  record('menu_plan', { plan });
+  notify('主推餐品已调整，从下一位顾客开始生效。');
+  renderUI();
+});
+for (const item of upgradeItems) $('buy-' + item).addEventListener('click', () => buy(item));
+for (const selected of upgradeTabs) {
+  $('tab-' + selected).addEventListener('click', () => showUpgradeTab(selected));
+}
+createTeamPanel();
+for (let i = 0; i < staffUpgrades.length; i++) {
+  $('role-' + i).addEventListener('change', event => {
+    const worker = shift.staff[i];
+    if (shift.mode !== 'running' || !worker || worker.fixedRole || !employeeRoles.includes(event.target.value) || worker.role === event.target.value) return;
+    if (shift.site === 'branch' && !['grill', 'window'].includes(event.target.value)) return;
+    record('assignment', { staff: i + 1, from: worker.role, to: event.target.value });
+    worker.role = event.target.value;
+    worker.orderId = null;
+    promoteTraffic();
+    renderUI();
+  });
+}
+
+let frameRemainder = 0;
+function frame(now) {
+  if (previous === undefined) frameRemainder = 0;
+  const dt = previous === undefined ? 0 : Math.min(.05, (now - previous) / 1000);
+  previous = now;
+  if (shift.mode === 'running') {
+    frameRemainder += dt;
+    while (frameRemainder >= 1/60 && shift.mode === 'running') {
+      advanceShift(1/60);
+      frameRemainder -= 1/60;
+    }
+    if (shift.time >= uiDue) { renderUI(); uiDue = shift.time + .12; }
+    draw();
+  }
+  requestAnimationFrame(frame);
+}
+
+
+for(const el of shortcuts) el.addEventListener('click', () => {
+  if(shift.mode !== 'running' || !shift.hasPlayer) return;
+  sound.unlock();
+  const s = station[el.dataset.dest];
+  if (!built(s)) return;
+  walkTo(shift.player,s,s);
+  record('move',{method:'tap',station:stationName(s),x:s.x,y:s.y});
+});
+let heldTimer;
+function releaseTouch(){clearInterval(heldTimer);heldTimer=undefined;}
+function pressNear(){
+  if(shift.mode !== 'running'||!shift.hasPlayer){ releaseTouch();return; }
+  const s=nearby();
+  if(!s || shift.player.path.length) return;
+  playAction(s,'hold');
+}
+const nearButton=$('use-near');
+nearButton.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0) return;
+  sound.unlock();
+  nearButton.setPointerCapture(e.pointerId);
+  releaseTouch();pressNear();heldTimer=setInterval(pressNear,320);
+});
+nearButton.addEventListener('click',e=>{if(!e.detail)pressNear();});
+for (const ev of ['pointerup','pointercancel','lostpointercapture']) nearButton.addEventListener(ev,releaseTouch);
+window.addEventListener('blur',releaseTouch);
+document.addEventListener('visibilitychange',releaseTouch);
+document.querySelector('.home').addEventListener('click',e=>{
+  if(!['running','paused'].includes(shift.mode))return;
+  if(shift.mode==='running')pause();
+  if(!confirm(demo?'返回大厅将结束本次试玩，确定返回大厅吗？':'本班尚未结算，返回大厅将放弃本班进度。确定返回吗？'))e.preventDefault();
+});
+rebuildGrid();
+new ResizeObserver(sizeCanvas).observe($('scene'));
+sizeCanvas();
+showMode();
+renderUI();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
